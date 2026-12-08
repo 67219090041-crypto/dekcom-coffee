@@ -87,7 +87,7 @@ admin_header(is_admin() ? 'แดชบอร์ดผู้ดูแลระ�
 
 <div class="pos-toolbar-strip">
   <div class="d-flex align-items-center gap-2 flex-wrap">
-    <span class="badge px-3 py-2" style="background:<?= is_admin() ? 'var(--o1)' : 'var(--o-dark)' ?>">
+    <span class="badge px-3 py-2" style="background:var(--o1)">
       <?= is_admin() ? 'ผู้ดูแลระบบ: ' . h($staff['username']) : 'พนักงาน: ' . h($staff['username']) ?>
     </span>
     <span class="small text-secondary">
