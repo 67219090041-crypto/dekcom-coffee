@@ -74,7 +74,7 @@ define('DB_USER', env_config('DB_USER', 'root'));
 define('DB_PASS', env_config('DB_PASS', ''));
 
 define('PROMPTPAY_ID', env_config('PROMPTPAY_ID', 'yourid'));         // เบอร์/เลขบัตร พร้อมเพย์
-define('ACCOUNT_NAME', env_config('ACCOUNT_NAME', 'เด็กคอมคอฟฟี่'));
+define('ACCOUNT_NAME', env_config('ACCOUNT_NAME', 'name'));
 define('PAYNOI_API_KEY', env_config('PAYNOI_API_KEY', 'apikey'));
 define('PAYNOI_RECORD_KEY', env_config('PAYNOI_RECORD_KEY', '100568')); // 100568 กสิกร / 100569 กรุงศรี / 100570 SCB / 100571 กรุงไทย+G Wallet / 100572 ออมสิน
 define('CRON_SECRET', env_config('CRON_SECRET', 'change-me'));
