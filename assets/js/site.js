@@ -600,6 +600,7 @@
         }
       }
 
+      list.closest('.order-tray-body')?.classList.toggle('is-empty', cart.length === 0);
       $('#clearCartBtn')?.classList.toggle('d-none', cart.length === 0);
       if ($('#checkoutBtn')) $('#checkoutBtn').disabled = cart.length === 0;
 

@@ -44,23 +44,19 @@ site_header('สั่งเครื่องดื่มออนไลน์'
     </section>
 
     <section class="toolbar-card sticky-filter-bar" aria-label="ค้นหาและกรองเมนูเครื่องดื่ม">
-      <div class="row g-2 align-items-center">
-        <div class="col-12 col-xl-4">
-          <div class="search-box">
-            <i class="bi bi-search text-muted" aria-hidden="true"></i>
-            <label for="searchInput" class="visually-hidden">ค้นหาชื่อเมนู หรือหมวดหมู่เครื่องดื่ม</label>
-            <input id="searchInput" type="search" placeholder="ค้นหาเมนู เช่น ลาเต้, ชาเย็น...">
-          </div>
+      <div class="filter-toolbar">
+        <div class="search-box">
+          <i class="bi bi-search" style="color:var(--o1)" aria-hidden="true"></i>
+          <label for="searchInput" class="visually-hidden">ค้นหาชื่อเมนู หรือหมวดหมู่เครื่องดื่ม</label>
+          <input id="searchInput" type="search" placeholder="ค้นหาเมนู เช่น ลาเต้, ชาเย็น...">
         </div>
-        <div class="col-12 col-xl-8">
-          <div class="cat-scroll justify-content-xl-end" id="catBar" role="group" aria-label="กรองตามหมวดหมู่เครื่องดื่ม">
-            <button type="button" class="cat-pill active" data-cat="all" aria-pressed="true">ทั้งหมด (<?= count($products) ?>)</button>
-            <?php foreach ($categories as $cat): ?>
-              <button type="button" class="cat-pill" data-cat="<?= h($cat) ?>" aria-pressed="false">
-                <?= h($cat) ?> (<?= count($groupedProducts[$cat]) ?>)
-              </button>
-            <?php endforeach; ?>
-          </div>
+        <div class="cat-scroll" id="catBar" role="group" aria-label="กรองตามหมวดหมู่เครื่องดื่ม">
+          <button type="button" class="cat-pill active" data-cat="all" aria-pressed="true">ทั้งหมด (<?= count($products) ?>)</button>
+          <?php foreach ($categories as $cat): ?>
+            <button type="button" class="cat-pill" data-cat="<?= h($cat) ?>" aria-pressed="false">
+              <?= h($cat) ?> (<?= count($groupedProducts[$cat]) ?>)
+            </button>
+          <?php endforeach; ?>
         </div>
       </div>
     </section>
@@ -161,7 +157,7 @@ site_header('สั่งเครื่องดื่มออนไลน์'
       </div>
     </div>
 
-    <div class="order-tray-body">
+    <div class="order-tray-body is-empty" id="orderTrayBody">
       <div id="cartItemsList" class="order-tray-items" aria-live="polite"></div>
     </div>
 

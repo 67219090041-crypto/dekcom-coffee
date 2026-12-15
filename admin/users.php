@@ -327,7 +327,7 @@ admin_header('จัดการพนักงาน & สมาชิก', 'us
                     <input type="hidden" name="act" value="change_role">
                     <input type="hidden" name="back_tab" value="members">
                     <input type="hidden" name="id" value="<?= (int)$m['id'] ?>">
-                    <select name="new_role" class="form-select form-select-sm rounded-pill" style="width:135px" onchange="this.form.submit()">
+                    <select name="new_role" class="form-select form-select-sm rounded-pill" style="width:auto;min-width:154px" onchange="this.form.submit()">
                       <option value="member" selected>Member สมาชิก</option>
                       <option value="staff">เลื่อนเป็น Staff</option>
                     </select>

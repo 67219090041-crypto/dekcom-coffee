@@ -144,12 +144,12 @@ function site_footer(): void
 
   <footer class="site-footer">
     <div class="site-container">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-        <div>
-          <div class="fw-bold fs-6" style="color:#7c1f03"><i class="bi bi-cup-hot-fill me-1" style="color:var(--o1)" aria-hidden="true"></i> <?= h($shopName) ?> (<?= h(strtoupper($brandEn)) ?>)</div>
-          <div style="color:var(--o-dark)">พร้อมให้ใช้บริการชำระเงินออนไลน์ผ่าน Thai PromptPay จ่ายเงินสำเร็จรับหมายเลขออเดอร์เตรียมรับเครื่องดื่มได้เลย</div>
+      <div class="footer-row">
+        <div class="footer-brand-col">
+          <div class="fw-bold fs-6 mb-1" style="color:#7c1f03"><i class="bi bi-cup-hot-fill me-1" style="color:var(--o1)" aria-hidden="true"></i> <?= h($shopName) ?> (<?= h(strtoupper($brandEn)) ?>)</div>
+          <div class="footer-copy">พร้อมให้ใช้บริการชำระเงินออนไลน์ผ่าน Thai PromptPay<br class="d-none d-sm-inline"> จ่ายเงินสำเร็จรับหมายเลขออเดอร์เตรียมรับเครื่องดื่มได้เลย</div>
         </div>
-        <nav aria-label="เมนูส่วนท้าย" class="d-flex flex-wrap gap-4 align-items-center">
+        <nav aria-label="เมนูส่วนท้าย" class="footer-nav">
           <a href="index.php">เมนูเครื่องดื่ม</a>
           <a href="track.php">ตรวจสอบสถานะคำสั่งซื้อ</a>
           <?php if ($member): ?>
@@ -157,6 +157,10 @@ function site_footer(): void
           <?php else: ?>
             <a href="register.php">สมัครสมาชิก</a>
           <?php endif; ?>
+          <span class="footer-social-sep d-none d-sm-inline-block" aria-hidden="true"></span>
+          <a href="https://www.facebook.com/profile.php?id=61597087790364#" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="ติดต่อร้านผ่าน Facebook" title="ติดต่อร้านผ่าน Facebook">
+            <i class="bi bi-facebook" aria-hidden="true"></i>
+          </a>
         </nav>
       </div>
     </div>

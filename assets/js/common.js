@@ -139,6 +139,8 @@
         if (!input) return;
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+        btn.setAttribute('aria-label', show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน');
         const icon = btn.querySelector('i');
         if (icon) {
           icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';

@@ -77,9 +77,9 @@ $isAdminLogin = $portal === 'admin';
       </div>
       <div class="mb-4">
         <label for="portalPassword" class="form-label small fw-semibold">รหัสผ่าน (Password)</label>
-        <div class="input-group">
+        <div class="password-field-wrap">
           <input id="portalPassword" name="p" type="password" autocomplete="current-password" class="form-control" placeholder="ระบุรหัสผ่าน" required>
-          <button type="button" class="btn btn-outline-secondary" data-toggle-password="portalPassword" aria-label="แสดงหรือซ่อนรหัสผ่าน">
+          <button type="button" class="password-toggle-btn" data-toggle-password="portalPassword" aria-label="แสดงรหัสผ่าน" aria-pressed="false">
             <i class="bi bi-eye" aria-hidden="true"></i>
           </button>
         </div>
