@@ -1,4 +1,0 @@
-# Private environment secrets & API keys
-.env
-.env.*
-!.env.example
