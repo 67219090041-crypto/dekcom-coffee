@@ -201,7 +201,7 @@ site_header('ชำระเงินออเดอร์ #' . $o['code'], '');
             </div>
             <div class="small text-secondary d-flex flex-wrap align-items-center justify-content-center gap-2 mt-1">
               <span>รหัสพร้อมเพย์: <b class="text-dark"><?= h($ppId) ?></b></span>
-              <button type="button" class="btn btn-sm btn-white bg-white border rounded-pill px-2 py-0" style="font-size:.75rem" data-copy-code="<?= h($ppId) ?>" aria-label="คัดลอกเลขพร้อมเพย์ <?= h($ppId) ?>">
+              <button type="button" class="btn btn-sm btn-white bg-white border rounded-pill btn-copy-pill" data-copy-code="<?= h($ppId) ?>" aria-label="คัดลอกเลขพร้อมเพย์ <?= h($ppId) ?>">
                 <i class="bi bi-clipboard" aria-hidden="true"></i> คัดลอก
               </button>
             </div>
@@ -238,7 +238,7 @@ site_header('ชำระเงินออเดอร์ #' . $o['code'], '');
           <div>
             <div class="d-flex flex-wrap align-items-center gap-2">
               <h1 class="h4 fw-bold mb-0">ชำระเงินออเดอร์ #<?= h($o['code']) ?></h1>
-              <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 py-0 small" data-copy-code="<?= h($o['code']) ?>" aria-label="คัดลอกรหัสออเดอร์ <?= h($o['code']) ?>" title="คัดลอกรหัสออเดอร์">
+              <button type="button" class="btn btn-sm btn-light border rounded-pill btn-copy-pill" data-copy-code="<?= h($o['code']) ?>" aria-label="คัดลอกรหัสออเดอร์ <?= h($o['code']) ?>" title="คัดลอกรหัสออเดอร์">
                 <i class="bi bi-clipboard" aria-hidden="true"></i> คัดลอกรหัส
               </button>
             </div>
@@ -364,9 +364,22 @@ site_header('ชำระเงินออเดอร์ #' . $o['code'], '');
   <!-- Paid / Success View: Clean 2-Column Desktop Confirmation -->
   <div id="ok" role="status" aria-live="polite" style="display:<?= $o['status'] === 'paid' ? 'block' : 'none' ?>">
     <div class="pay-success-grid">
-      <section class="surface-card p-4 text-center">
-        <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-10 text-success" style="width:68px;height:68px;font-size:1.9rem" aria-hidden="true">
-          <i class="bi bi-check-lg"></i>
+      <section class="surface-card pay-success-card p-4 text-center">
+        <div class="pay-success-art mx-auto mb-3" aria-hidden="true">
+          <svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Soft mint & dashed outer celebration rings -->
+            <circle cx="48" cy="48" r="42" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" stroke-dasharray="4 5"/>
+            <circle cx="48" cy="48" r="33" fill="#dcfce7"/>
+            <!-- Main AA-safe green badge -->
+            <circle cx="48" cy="48" r="26" fill="#15803d"/>
+            <!-- Crisp white checkmark -->
+            <path class="pay-success-check" d="M36.5 48.5 L44.5 56.5 L60.5 39.5" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Celebratory brand coral & mint sparkles -->
+            <path d="M82 18 L83.8 22.2 L88 24 L83.8 25.8 L82 30 L80.2 25.8 L76 24 L80.2 22.2 Z" fill="#fc642d"/>
+            <path d="M14 26 L15.2 28.8 L18 30 L15.2 31.2 L14 34 L12.8 31.2 L10 30 L12.8 28.8 Z" fill="#15803d"/>
+            <circle cx="80" cy="72" r="3.5" fill="#ffb89e"/>
+            <circle cx="16" cy="68" r="2.8" fill="#4ade80"/>
+          </svg>
         </div>
         <h1 class="h3 fw-bold text-success mb-1">ชำระเงินเรียบร้อยแล้ว</h1>
         <div class="small text-muted mb-3">ส่งคำสั่งซื้อไปยังฝ่ายเตรียมเครื่องดื่มแล้ว</div>

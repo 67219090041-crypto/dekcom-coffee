@@ -178,7 +178,7 @@ site_header('ติดตามสถานะคำสั่งซื้อ', '
           <div>
             <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
               <h2 class="h3 fw-bold mb-0 price">#<?= h($order['code']) ?></h2>
-              <button type="button" class="btn btn-sm btn-light border rounded-pill px-2 py-0 small" data-copy-code="<?= h($order['code']) ?>" aria-label="คัดลอกรหัสออเดอร์ <?= h($order['code']) ?>">
+              <button type="button" class="btn btn-sm btn-light border rounded-pill btn-copy-pill" data-copy-code="<?= h($order['code']) ?>" aria-label="คัดลอกรหัสออเดอร์ <?= h($order['code']) ?>">
                 <i class="bi bi-clipboard" aria-hidden="true"></i> คัดลอกรหัส
               </button>
               <?php if ($order['status'] === 'paid' && in_array($order['fulfillment_status'], ['waiting', 'preparing', 'ready'], true)): ?>
@@ -338,7 +338,7 @@ site_header('ติดตามสถานะคำสั่งซื้อ', '
               <div class="small text-muted fw-semibold">หมายเลขออเดอร์รับสินค้า</div>
               <div class="pickup-ticket-code my-1">#<?= h($order['code']) ?></div>
               <div class="mb-2">
-                <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 py-1 small" data-copy-code="<?= h($order['code']) ?>" aria-label="คัดลอกรหัสออเดอร์ <?= h($order['code']) ?>">
+                <button type="button" class="btn btn-sm btn-light border rounded-pill btn-copy-pill" data-copy-code="<?= h($order['code']) ?>" aria-label="คัดลอกรหัสออเดอร์ <?= h($order['code']) ?>">
                   <i class="bi bi-clipboard me-1" aria-hidden="true"></i> คัดลอกรหัส #<?= h($order['code']) ?>
                 </button>
               </div>

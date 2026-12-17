@@ -13,6 +13,8 @@ function site_header(string $pageTitle, string $activeNav = 'home'): void
     $firstReady = $readyOrders[0] ?? null;
     $shopName = $settings['shop_name'] ?? 'เด็กคอมคอฟฟี่';
     $brandEn = $settings['shop_brand_en'] ?? 'dekcomcoffee';
+    $shopStatus = get_shop_status($settings);
+    $shopOpen = $shopStatus['is_open'];
     ?>
 <!doctype html>
 <html lang="th">
@@ -25,11 +27,13 @@ function site_header(string $pageTitle, string $activeNav = 'home'): void
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <?= css_asset('tokens.css') ?>
   <?= css_asset('common.css') ?>
   <?= css_asset('style.css') ?>
   <noscript><style>#pageLoader{display:none!important}</style></noscript>
 </head>
 <body>
+  <script>try{if(sessionStorage.getItem('dekcom_seen_loader')==='1'){document.documentElement.classList.add('dc-loader-skip');}}catch(_){}</script>
   <div id="topRouteProgress" class="top-route-progress" aria-hidden="true"></div>
   <div id="pageLoader" class="page-loader" role="status" aria-live="polite" aria-label="กำลังโหลดหน้าเว็บไซต์">
     <div class="page-loader-spinner" aria-hidden="true">
@@ -64,6 +68,10 @@ function site_header(string $pageTitle, string $activeNav = 'home'): void
               <i class="bi <?= $readyCount > 0 ? 'bi-bell-fill' : 'bi-cup-hot-fill' ?>" aria-hidden="true"></i>
               <span id="mobileTopQueueText"><?= $readyCount > 0 ? 'พร้อมรับ!' : "รอ {$waitingCount} คิว" ?></span>
             </a>
+            <a href="index.php?open_cart=1" id="mobileTopCartBtn" class="mobile-cart-btn" data-nav-cart="1" aria-label="เปิดตะกร้าคำสั่งซื้อ">
+              <i class="bi bi-bag-check" aria-hidden="true"></i>
+              <span id="mobileTopCartBadge" class="mobile-cart-badge d-none" aria-live="polite">0</span>
+            </a>
             <button type="button" class="mobile-nav-toggler" id="mobileNavBtn" onclick="window.toggleMobileNav && window.toggleMobileNav(event)" aria-label="เปิดเมนูนำทาง" aria-expanded="false" aria-controls="mobileNavPanel">
               <i class="bi bi-list" id="mobileNavIcon" aria-hidden="true"></i>
               <span id="mobileNavReadyDot" class="mobile-ready-dot <?= $readyCount > 0 ? '' : 'd-none' ?>" aria-hidden="true"></span>
@@ -88,17 +96,25 @@ function site_header(string $pageTitle, string $activeNav = 'home'): void
                 </span>
               </a>
               <a href="index.php?open_cart=1" class="nav-item-btn" id="navCartBtn" data-nav-cart="1" aria-label="เปิดตะกร้าคำสั่งซื้อ">
-                <i class="bi bi-bag-check" aria-hidden="true"></i>
+                <span class="nav-icon-wrap">
+                  <i class="bi bi-bag-check" aria-hidden="true"></i>
+                  <span id="navCartBadge" class="nav-cart-dot d-none" aria-live="polite">0</span>
+                </span>
                 <span>ตะกร้า</span>
-                <span id="navCartBadge" class="nav-wait-symbol d-none" aria-live="polite">0</span>
+                <span id="navCartDrawerBadge" class="nav-drawer-cart-badge ms-auto d-lg-none d-none" aria-hidden="true">0</span>
               </a>
+              <span class="nav-user-divider" aria-hidden="true"></span>
               <?php if ($member): ?>
-                <a href="profile.php" class="nav-item-btn <?= $activeNav === 'profile' ? 'active' : '' ?>" <?= $activeNav === 'profile' ? 'aria-current="page"' : '' ?>>
-                  <i class="bi bi-person-check-fill" aria-hidden="true"></i> <?= h($member['full_name'] ?: $member['username']) ?>
+                <a href="profile.php" class="nav-item-btn nav-user-btn <?= $activeNav === 'profile' ? 'active' : '' ?>" <?= $activeNav === 'profile' ? 'aria-current="page"' : '' ?>>
+                  <i class="bi bi-person-circle" aria-hidden="true"></i>
+                  <span><?= h($member['full_name'] ?: $member['username']) ?></span>
+                  <i class="bi bi-chevron-right ms-auto d-lg-none nav-drawer-chevron" aria-hidden="true"></i>
                 </a>
               <?php else: ?>
-                <a href="login.php" class="nav-item-btn <?= in_array($activeNav, ['login', 'register'], true) ? 'active' : '' ?>" <?= in_array($activeNav, ['login', 'register'], true) ? 'aria-current="page"' : '' ?>>
-                  <i class="bi bi-person-circle" aria-hidden="true"></i> เข้าสู่ระบบ / สมาชิก
+                <a href="login.php" class="nav-item-btn nav-user-btn <?= in_array($activeNav, ['login', 'register'], true) ? 'active' : '' ?>" <?= in_array($activeNav, ['login', 'register'], true) ? 'aria-current="page"' : '' ?>>
+                  <i class="bi bi-person-circle" aria-hidden="true"></i>
+                  <span>เข้าสู่ระบบ / สมาชิก</span>
+                  <i class="bi bi-chevron-right ms-auto d-lg-none nav-drawer-chevron" aria-hidden="true"></i>
                 </a>
               <?php endif; ?>
             </nav>
@@ -108,6 +124,22 @@ function site_header(string $pageTitle, string $activeNav = 'home'): void
     </div>
   </header>
   <div class="mobile-nav-backdrop" id="mobileNavBackdrop"></div>
+
+  <!-- Global Store Closed Alert Banner -->
+  <?php if (!$shopOpen): ?>
+    <div class="store-closed-banner-wrap" role="status" aria-live="polite">
+      <div class="site-container">
+        <div class="store-closed-banner">
+          <i class="bi bi-clock-history flex-shrink-0" aria-hidden="true"></i>
+          <div>
+            <strong><?= h($shopStatus['badge_text']) ?></strong>
+            <span class="ms-1"><?= h($shopStatus['closed_message']) ?></span>
+            <span class="ms-2 opacity-75">(เวลาทำการ <?= h($shopStatus['hours_label']) ?>)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  <?php endif; ?>
 
   <!-- Global Ready-for-Pickup Alert Symbol Banner -->
   <div id="globalReadyBanner" class="ready-notify-wrap <?= $firstReady ? '' : 'd-none' ?>" role="status" aria-live="polite" aria-atomic="true">
@@ -138,30 +170,55 @@ function site_footer(): void
     $member = current_member();
     $shopName = $settings['shop_name'] ?? 'เด็กคอมคอฟฟี่';
     $brandEn = $settings['shop_brand_en'] ?? 'dekcomcoffee';
+    $shopStatus = get_shop_status($settings);
+    $shopOpen = $shopStatus['is_open'];
+    $prepMin = (int)($settings['prep_time_min'] ?? 5);
     ?>
     </div>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer" id="siteFooter">
     <div class="site-container">
       <div class="footer-row">
         <div class="footer-brand-col">
-          <div class="fw-bold fs-6 mb-1" style="color:#7c1f03"><i class="bi bi-cup-hot-fill me-1" style="color:var(--o1)" aria-hidden="true"></i> <?= h($shopName) ?> (<?= h(strtoupper($brandEn)) ?>)</div>
-          <div class="footer-copy">พร้อมให้ใช้บริการชำระเงินออนไลน์ผ่าน Thai PromptPay<br class="d-none d-sm-inline"> จ่ายเงินสำเร็จรับหมายเลขออเดอร์เตรียมรับเครื่องดื่มได้เลย</div>
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <div class="footer-brand-title fw-bold fs-6">
+              <i class="bi bi-cup-hot-fill me-1" style="color:var(--o-brand)" aria-hidden="true"></i> <?= h($shopName) ?> (<?= h(strtoupper($brandEn)) ?>)
+            </div>
+            <span class="footer-status-badge <?= $shopOpen ? 'is-open' : 'is-closed' ?>">
+              <span class="footer-status-dot" aria-hidden="true"></span>
+              <?= $shopOpen ? 'เปิดรับออเดอร์' : 'ปิดรับออเดอร์' ?>
+            </span>
+          </div>
+          <div class="footer-copy mb-2">พร้อมให้บริการชำระเงินออนไลน์ผ่าน Thai PromptPay จ่ายสำเร็จรับหมายเลขออเดอร์เตรียมรับเครื่องดื่มได้เลย</div>
+          <div class="footer-meta-list">
+            <span><i class="bi bi-clock-history me-1" aria-hidden="true"></i>เวลาทำการ: <?= h($shopStatus['hours_label']) ?></span>
+            <span><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>จุดรับเครื่องดื่ม: เคาน์เตอร์ร้าน<?= h($shopName) ?></span>
+            <span><i class="bi bi-cup-hot me-1" aria-hidden="true"></i>เวลาชงโดยประมาณ ~<?= $prepMin ?> นาที/ออเดอร์</span>
+          </div>
         </div>
-        <nav aria-label="เมนูส่วนท้าย" class="footer-nav">
-          <a href="index.php">เมนูเครื่องดื่ม</a>
-          <a href="track.php">ตรวจสอบสถานะคำสั่งซื้อ</a>
-          <?php if ($member): ?>
-            <a href="profile.php">บัญชีของฉัน</a>
-          <?php else: ?>
-            <a href="register.php">สมัครสมาชิก</a>
-          <?php endif; ?>
-          <span class="footer-social-sep d-none d-sm-inline-block" aria-hidden="true"></span>
-          <a href="https://www.facebook.com/profile.php?id=61597087790364#" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="ติดต่อร้านผ่าน Facebook" title="ติดต่อร้านผ่าน Facebook">
+
+        <div class="footer-links-col">
+          <nav aria-label="เมนูส่วนท้าย" class="footer-nav">
+            <a href="index.php"><i class="bi bi-grid d-lg-none me-2 opacity-75" aria-hidden="true"></i>เมนูเครื่องดื่ม</a>
+            <a href="track.php"><i class="bi bi-receipt-cutoff d-lg-none me-2 opacity-75" aria-hidden="true"></i>ตรวจสอบสถานะคำสั่งซื้อ</a>
+            <?php if ($member): ?>
+              <a href="profile.php"><i class="bi bi-person-circle d-lg-none me-2 opacity-75" aria-hidden="true"></i>บัญชีของฉัน</a>
+            <?php else: ?>
+              <a href="login.php"><i class="bi bi-person-circle d-lg-none me-2 opacity-75" aria-hidden="true"></i>เข้าสู่ระบบ / สมัครสมาชิก</a>
+            <?php endif; ?>
+          </nav>
+
+          <a href="https://www.facebook.com/profile.php?id=61597087790364#" target="_blank" rel="noopener noreferrer" class="footer-social-cta" aria-label="ติดต่อร้านหรือแจ้งปัญหาการโอนเงินผ่าน Facebook">
             <i class="bi bi-facebook" aria-hidden="true"></i>
+            <span>ติดต่อร้าน / แจ้งปัญหาการโอนเงิน</span>
           </a>
-        </nav>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <span>© <?= date('Y') ?> <?= h($shopName) ?> (<?= h(strtoupper($brandEn)) ?>)</span>
+        <span>Thai QR PromptPay Online Ordering</span>
       </div>
     </div>
   </footer>

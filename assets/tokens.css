@@ -1,0 +1,122 @@
+/* ==========================================================================
+   Dekcom Coffee — Central Design System Tokens (v2)
+   Warm Minimal Modern Café · WCAG 2.2 AA Compliant
+   ========================================================================== */
+
+:root {
+  /* 1. Brand & Primary Action Palette (#FC642D Coral-Orange 16° Hue Family) */
+  --color-brand: #fc642d;          /* Brand glow, focus ring, charts, accents (3.00:1 UI) */
+  --color-primary: #cc3c0a;        /* Primary CTA, active nav, prices, #DCxxxx (4.98:1 AA) */
+  --color-primary-hover: #992804;  /* Hover/pressed, deep text on tints (7.90:1 AAA) */
+  --color-primary-deep: #7c1f03;   /* High-emphasis brand ink on warm tints (9.8:1 AAA) */
+  --color-primary-soft: #fff5f0;   /* Soft warm tint for intentional accents */
+  --color-primary-subtle: #ffe6dc; /* Hover tint, badge fills */
+  --color-primary-border: #dfd3c8; /* Grounded warm-stone hairline border */
+
+  /* 2. Neutral Surfaces & Typography Ink */
+  --color-canvas: #efe7df;         /* Warm latte-cream canvas for strong contrast behind white cards */
+  --color-surface: #ffffff;        /* Pure white cards, order tray, inputs, modals */
+  --surface-corner-shader: radial-gradient(circle at 100% 0%, rgba(252, 100, 45, 0.22) 0%, rgba(255, 200, 175, 0.14) 36%, rgba(255, 255, 255, 0) 68%);
+  --color-surface-raised: #fdfcfa; /* Subtle warm surface */
+  --color-ink: #1c1715;            /* Primary headings & key text (14.5:1 AAA on canvas) */
+  --color-ink-secondary: #433a36;  /* Body copy & descriptions (9.2:1 AAA on canvas) */
+  --color-ink-muted: #5e534d;      /* Secondary metadata (6.1:1 AA on canvas & white) */
+  --color-border-subtle: #dfd3c8;
+
+  /* 3. Semantic Status Colors (All text pairs >= 4.5:1 WCAG AA) */
+  --color-success: #15803d;        /* 5.13:1 with white text */
+  --color-success-hover: #166534;  /* 7.14:1 with white text */
+  --color-success-soft: #f0fdf4;
+  --color-success-border: #86efac;
+
+  --color-warning: #b45309;        /* 5.02:1 on white */
+  --color-warning-soft: #fffbeb;
+  --color-warning-border: #fcd34d;
+
+  --color-danger: #b91c1c;         /* 6.47:1 with white text */
+  --color-danger-hover: #991b1b;
+  --color-danger-soft: #fef2f2;
+  --color-danger-border: #fca5a5;
+
+  --color-info: #0369a1;           /* 5.93:1 with white text */
+  --color-info-soft: #f0f9ff;
+  --color-info-border: #bae6fd;
+
+  /* 4. Official Thai QR Payment · PromptPay Institutional Tokens */
+  --thaiqr-navy: #113566;
+  --thaiqr-blue: #003d6b;
+  --thaiqr-cyan: #00a6e6;
+
+  /* 5. Typography Scale (IBM Plex Sans Thai) */
+  --font-sans: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.35rem, 2.2vw, 1.55rem);
+  --text-2xl: clamp(1.65rem, 2.8vw, 2.2rem);
+
+  /* 6. Spacing Scale (4px Base Grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* 7. Border Radius Scale */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* 8. Natural Neutral Elevation & Crisp Focus Rings (No Colored Glow Halos) */
+  --shadow-xs: 0 1px 2px rgba(28, 23, 21, 0.05);
+  --shadow-sm: 0 2px 8px rgba(28, 23, 21, 0.06);
+  --shadow-md: 0 8px 24px rgba(28, 23, 21, 0.09);
+  --shadow-lg: 0 16px 36px rgba(28, 23, 21, 0.14);
+  --focus-ring: 0 0 0 3px rgba(204, 60, 10, 0.24);
+  --focus-ring-light: 0 0 0 3px rgba(255, 255, 255, 0.85);
+  --focus-ring-success: 0 0 0 3px rgba(21, 128, 61, 0.28);
+
+  /* 9. Z-Index Scale */
+  --z-sticky: 1020;
+  --z-navbar: 1040;
+  --z-backdrop: 1045;
+  --z-drawer: 1050;
+  --z-modal: 1060;
+  --z-toast: 1090;
+
+  /* 10. Motion Tokens */
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 320ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* 11. Touch Targets & Layout Dimensions */
+  --touch-min: 44px;
+  --sidebar-w: 272px;
+
+  /* ------------------------------------------------------------------------
+     Backward-Compatible Legacy Variable Aliases (Zero Regression)
+     ------------------------------------------------------------------------ */
+  --o-brand: var(--color-brand);
+  --o1: var(--color-primary);
+  --o2: var(--color-brand);
+  --o-bright: var(--color-brand);
+  --o-dark: var(--color-primary-hover);
+  --o-soft: var(--color-primary-soft);
+  --o-pastel: var(--color-primary-subtle);
+  --o-border: var(--color-primary-border);
+  --bg-page: var(--color-canvas);
+  --surface: var(--color-surface);
+  --ink: var(--color-ink);
+  --ink-2: var(--color-ink-secondary);
+  --muted: var(--color-ink-muted);
+  --line: var(--color-primary-border);
+  --card-shadow: var(--shadow-sm);
+  --hover-shadow: var(--shadow-md);
+}

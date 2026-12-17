@@ -189,9 +189,16 @@ admin_header($act === 'add' ? 'เพิ่มสินค้า' : ($act === 'e
 <?php if (($act === 'add' || $act === 'edit') && has_perm('products')):
   $selSweets = array_map('trim', explode(',', $editProduct['sweetness_options'] ?: '0%,25%,50%,75%,100%'));
 ?>
-  <div class="d-flex align-items-center gap-3 mb-3">
-    <a href="products.php" class="btn btn-sm bg-white rounded-pill px-3 border fw-medium"><i class="bi bi-chevron-left"></i> กลับ</a>
-    <span class="small text-muted">จัดการเมนู &gt; <b style="color:var(--o1)"><?= $act === 'add' ? 'เพิ่มสินค้า' : 'แก้ไขสินค้า' ?></b></span>
+  <div class="bo-subpage-bar d-flex align-items-center gap-3 flex-wrap mb-3">
+    <a href="products.php" class="bo-back-btn">
+      <i class="bi bi-chevron-left" aria-hidden="true"></i>
+      <span>กลับ</span>
+    </a>
+    <nav class="bo-breadcrumb" aria-label="เส้นทางหน้าปัจจุบัน">
+      <a href="products.php" class="bo-breadcrumb-link">จัดการเมนู</a>
+      <span class="bo-breadcrumb-sep" aria-hidden="true">&gt;</span>
+      <span class="bo-breadcrumb-cur" aria-current="page"><?= $act === 'add' ? 'เพิ่มสินค้า' : 'แก้ไขสินค้า' ?></span>
+    </nav>
   </div>
 
   <form method="post" enctype="multipart/form-data">
@@ -202,16 +209,16 @@ admin_header($act === 'add' ? 'เพิ่มสินค้า' : ($act === 'e
     <div class="row g-3">
       <div class="col-12 col-lg-8">
         <div class="panel-card h-100">
-          <h6 class="fw-bold mb-3"><i class="bi bi-cup-hot-fill me-1" style="color:var(--o1)"></i> ข้อมูลสินค้า</h6>
+          <h2 class="h6 fw-bold mb-3"><i class="bi bi-cup-hot-fill me-1" style="color:var(--o1)" aria-hidden="true"></i> ข้อมูลสินค้า</h2>
 
           <div class="row g-3">
             <div class="col-md-7">
-              <label class="form-label small fw-semibold">ชื่อสินค้า *</label>
+              <label for="pNameInput" class="form-label small fw-semibold">ชื่อสินค้า *</label>
               <input name="name" id="pNameInput" class="form-control" placeholder="เช่น กาแฟสด, ชาไทยเย็น" value="<?= h($editProduct['name']) ?>" required>
             </div>
             <div class="col-md-5">
-              <label class="form-label small fw-semibold">หมวดหมู่ *</label>
-              <select name="category" class="form-select">
+              <label for="pCategorySel" class="form-label small fw-semibold">หมวดหมู่ *</label>
+              <select id="pCategorySel" name="category" class="form-select">
                 <?php foreach ($categories as $c): ?>
                   <option value="<?= h($c) ?>" <?= $editProduct['category'] === $c ? 'selected' : '' ?>><?= h($c) ?></option>
                 <?php endforeach; ?>
@@ -219,19 +226,19 @@ admin_header($act === 'add' ? 'เพิ่มสินค้า' : ($act === 'e
             </div>
 
             <div class="col-md-4">
-              <label class="form-label small fw-semibold">ราคา (บาท) * <span class="text-muted">(20–25 ฿)</span></label>
+              <label for="pPriceInput" class="form-label small fw-semibold">ราคา (บาท) * <span class="text-muted">(20–25 ฿)</span></label>
               <div class="input-group">
                 <span class="input-group-text bg-white fw-bold" style="color:var(--o1)">฿</span>
                 <input name="price" id="pPriceInput" type="number" step="1" min="1" max="200" class="form-control" value="<?= h(baht_int($editProduct['price'])) ?>" required>
               </div>
-              <div class="d-flex gap-1 mt-1">
-                <button type="button" class="btn btn-sm btn-light border rounded-pill py-0 px-2 small" onclick="setPrice(20)">฿20</button>
-                <button type="button" class="btn btn-sm btn-light border rounded-pill py-0 px-2 small" onclick="setPrice(25)">฿25</button>
+              <div class="d-flex gap-2 mt-2">
+                <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 py-1" onclick="setPrice(20)">฿20</button>
+                <button type="button" class="btn btn-sm btn-light border rounded-pill px-3 py-1" onclick="setPrice(25)">฿25</button>
               </div>
             </div>
 
             <div class="col-md-4">
-              <label class="form-label small fw-semibold">สถานะการขาย</label>
+              <span class="form-label small fw-semibold d-block">สถานะการขาย</span>
               <div class="form-check form-switch mt-2">
                 <input class="form-check-input" type="checkbox" name="active" id="activeSw" style="width:2.6em;height:1.35em" <?= $editProduct['active'] ? 'checked' : '' ?>>
                 <label class="form-check-label fw-semibold text-success ms-1" for="activeSw">เปิดขาย</label>
@@ -239,26 +246,26 @@ admin_header($act === 'add' ? 'เพิ่มสินค้า' : ($act === 'e
             </div>
 
             <div class="col-md-4">
-              <label class="form-label small fw-semibold">รหัสสินค้า</label>
-              <input name="sku" class="form-control" placeholder="เช่น CF-001" value="<?= h($editProduct['sku']) ?>">
+              <label for="pSkuInput" class="form-label small fw-semibold">รหัสสินค้า</label>
+              <input id="pSkuInput" name="sku" class="form-control" placeholder="เช่น CF-001" value="<?= h($editProduct['sku']) ?>">
             </div>
 
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">จำนวนสต๊อกคงเหลือ (แก้ว)</label>
-              <input name="stock" type="number" min="0" class="form-control" value="<?= (int)$editProduct['stock'] ?>">
+              <label for="pStockInput" class="form-label small fw-semibold">จำนวนสต๊อกคงเหลือ (แก้ว)</label>
+              <input id="pStockInput" name="stock" type="number" min="0" class="form-control" value="<?= (int)$editProduct['stock'] ?>">
             </div>
             <div class="col-md-6">
-              <label class="form-label small fw-semibold">แจ้งเตือนสต๊อกใกล้หมดเมื่อเหลือน้อยกว่า (แก้ว)</label>
-              <input name="low_stock_threshold" type="number" min="0" class="form-control" value="<?= (int)$editProduct['low_stock_threshold'] ?>">
+              <label for="pLowStockInput" class="form-label small fw-semibold">แจ้งเตือนสต๊อกใกล้หมดเมื่อเหลือน้อยกว่า (แก้ว)</label>
+              <input id="pLowStockInput" name="low_stock_threshold" type="number" min="0" class="form-control" value="<?= (int)$editProduct['low_stock_threshold'] ?>">
             </div>
 
             <div class="col-12">
-              <label class="form-label small fw-semibold">รายละเอียดสินค้า</label>
-              <textarea name="description" class="form-control" rows="2" placeholder="อธิบายเมนูสั้นๆ เช่น กาแฟคั่วกลาง หอมนุ่ม ชงสดทุกแก้ว"><?= h($editProduct['description']) ?></textarea>
+              <label for="pDescInput" class="form-label small fw-semibold">รายละเอียดสินค้า</label>
+              <textarea id="pDescInput" name="description" class="form-control" rows="2" placeholder="อธิบายเมนูสั้นๆ เช่น กาแฟคั่วกลาง หอมนุ่ม ชงสดทุกแก้ว"><?= h($editProduct['description']) ?></textarea>
             </div>
 
             <div class="col-12">
-              <label class="form-label small fw-semibold">รูปสินค้า</label>
+              <span class="form-label small fw-semibold d-block">รูปสินค้า</span>
               <label class="upload-dropzone d-block" for="imgFile" id="dropZone">
                 <input type="file" name="image" id="imgFile" accept="image/jpeg,image/png,image/webp" class="d-none">
                 <div class="mx-auto mb-2 d-inline-flex align-items-center justify-content-center rounded-4" style="width:58px;height:72px;border:2px dashed var(--o-brand);background:#fff;color:var(--o1);font-size:1.8rem;font-weight:700">+</div>
@@ -274,7 +281,7 @@ admin_header($act === 'add' ? 'เพิ่มสินค้า' : ($act === 'e
       <div class="col-12 col-lg-4">
         <div class="panel-card h-100 d-flex flex-column justify-content-between">
           <div>
-            <h6 class="fw-bold mb-3"><i class="bi bi-sliders me-1" style="color:var(--o1)"></i> ตัวเลือกสินค้า</h6>
+            <h2 class="h6 fw-bold mb-3"><i class="bi bi-sliders me-1" style="color:var(--o1)" aria-hidden="true"></i> ตัวเลือกสินค้า</h2>
 
             <div class="mb-4">
               <label class="form-label small fw-semibold mb-2">ระดับความหวาน (เลือกระดับที่เปิดให้ลูกค้าสั่ง)</label>
@@ -328,15 +335,15 @@ admin_header($act === 'add' ? 'เพิ่มสินค้า' : ($act === 'e
   }
 ?>
 
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <div class="d-flex flex-wrap gap-2">
-      <a href="products.php" class="btn btn-sm rounded-pill px-3 <?= $catFilter === 'all' ? 'btn-o' : 'bg-white border' ?>">ทั้งหมด <?= count($products) ?></a>
+  <div class="bo-cat-toolbar">
+    <div class="bo-cat-scroll" role="navigation" aria-label="กรองตามหมวดหมู่สินค้า">
+      <a href="products.php" class="bo-cat-pill <?= $catFilter === 'all' ? 'is-active' : 'is-idle' ?>">ทั้งหมด <?= count($products) ?></a>
       <?php foreach ($categories as $c): ?>
-        <a href="products.php?cat=<?= urlencode($c) ?>" class="btn btn-sm rounded-pill px-3 <?= $catFilter === $c ? 'btn-o' : 'bg-white border' ?>"><?= h($c) ?></a>
+        <a href="products.php?cat=<?= urlencode($c) ?>" class="bo-cat-pill <?= $catFilter === $c ? 'is-active' : 'is-idle' ?>"><?= h($c) ?></a>
       <?php endforeach; ?>
     </div>
     <?php if (has_perm('products')): ?>
-      <a href="products.php?act=add" class="btn btn-o px-4">+ เพิ่มสินค้า</a>
+      <a href="products.php?act=add" class="btn btn-o bo-cat-add-btn"><i class="bi bi-plus-lg" aria-hidden="true"></i> เพิ่มสินค้า</a>
     <?php endif; ?>
   </div>
 
@@ -452,12 +459,12 @@ admin_header($act === 'add' ? 'เพิ่มสินค้า' : ($act === 'e
 
             <div class="row g-2 mb-3">
               <div class="col-6">
-                <label class="form-label small fw-semibold">ราคาขาย (บาท)</label>
-                <input type="number" name="price" value="<?= h(baht_int($selectedProd['price'])) ?>" min="1" class="form-control" <?= has_perm('products') ? '' : 'readonly' ?>>
+                <label for="quickProdPrice" class="form-label small fw-semibold">ราคาขาย (บาท)</label>
+                <input id="quickProdPrice" type="number" name="price" value="<?= h(baht_int($selectedProd['price'])) ?>" min="1" class="form-control" <?= has_perm('products') ? '' : 'readonly' ?>>
               </div>
               <div class="col-6">
-                <label class="form-label small fw-semibold">สต๊อกคงเหลือ (แก้ว)</label>
-                <input type="number" name="stock" value="<?= (int)$selectedProd['stock'] ?>" min="0" class="form-control" <?= has_perm('stock') ? '' : 'readonly' ?>>
+                <label for="quickProdStock" class="form-label small fw-semibold">สต๊อกคงเหลือ (แก้ว)</label>
+                <input id="quickProdStock" type="number" name="stock" value="<?= (int)$selectedProd['stock'] ?>" min="0" class="form-control" <?= has_perm('stock') ? '' : 'readonly' ?>>
               </div>
             </div>
 
@@ -465,7 +472,10 @@ admin_header($act === 'add' ? 'เพิ่มสินค้า' : ($act === 'e
               <button type="submit" class="btn btn-o flex-grow-1 py-2">บันทึก</button>
               <?php if (is_admin()): ?>
                 <button type="submit" name="post_act" value="delete" class="btn bg-white border border-danger text-danger rounded-3 px-3 py-2"
-                  onclick="return confirm('ยืนยันลบเมนู <?= h($selectedProd['name']) ?> ?')">ลบสินค้า</button>
+                  data-confirm="ยืนยันลบเมนู &quot;<?= h($selectedProd['name']) ?>&quot; ออกจากระบบ?"
+                  data-confirm-title="ยืนยันการลบสินค้า"
+                  data-confirm-tone="danger"
+                  data-confirm-ok="ลบสินค้า">ลบสินค้า</button>
               <?php endif; ?>
             </div>
           </form>

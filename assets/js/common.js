@@ -80,19 +80,30 @@
   document.addEventListener('DOMContentLoaded', () => {
     window.bindDigitsOnlyInputs();
 
-    // Dismiss Page Entry Loader cleanly & fast (respecting reduced motion)
+    // Dismiss Page Entry Loader cleanly & fast (first visit in session only; repeat loads stay instant)
     const pageLoader = document.getElementById('pageLoader');
     if (pageLoader) {
       const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const alreadySeen = (() => {
+        try {
+          return sessionStorage.getItem('dekcom_seen_loader') === '1';
+        } catch (_) {
+          return false;
+        }
+      })();
       const hideLoader = () => {
+        try {
+          sessionStorage.setItem('dekcom_seen_loader', '1');
+        } catch (_) {}
         if (pageLoader.classList.contains('is-hidden')) return;
         pageLoader.classList.add('is-hidden');
         setTimeout(() => {
           pageLoader.hidden = true;
-        }, reducedMotion ? 0 : 300);
+        }, reducedMotion || alreadySeen ? 0 : 260);
       };
-      if (reducedMotion) {
-        hideLoader();
+      if (reducedMotion || alreadySeen) {
+        pageLoader.hidden = true;
+        pageLoader.classList.add('is-hidden');
       } else {
         let readyFired = false;
         const scheduleHide = (delay) => {
@@ -101,10 +112,10 @@
           setTimeout(hideLoader, delay);
         };
         if (document.readyState === 'complete') {
-          scheduleHide(180);
+          scheduleHide(120);
         } else {
-          window.addEventListener('load', () => scheduleHide(180), { once: true });
-          setTimeout(() => scheduleHide(0), 850);
+          window.addEventListener('load', () => scheduleHide(120), { once: true });
+          setTimeout(() => scheduleHide(0), 650);
         }
       }
     }
@@ -146,6 +157,127 @@
           icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
         }
       });
+    });
+
+    // Global Accessible Confirmation Modal helper (replaces native window.confirm on [data-confirm])
+    const confirmModalEl = document.getElementById('dcConfirmModal');
+    let confirmModalInst = null;
+    let pendingConfirmResolve = null;
+
+    if (confirmModalEl && window.bootstrap?.Modal) {
+      confirmModalInst = new window.bootstrap.Modal(confirmModalEl);
+      const okBtn = document.getElementById('dcConfirmOkBtn');
+      okBtn?.addEventListener('click', () => {
+        const cb = pendingConfirmResolve;
+        pendingConfirmResolve = null;
+        confirmModalInst.hide();
+        cb?.(true);
+      });
+      confirmModalEl.addEventListener('hidden.bs.modal', () => {
+        if (pendingConfirmResolve) {
+          const cb = pendingConfirmResolve;
+          pendingConfirmResolve = null;
+          cb(false);
+        }
+      });
+    }
+
+    window.dcConfirmAction = function(message, opts = {}) {
+      if (!confirmModalInst) {
+        return Promise.resolve(window.confirm(message));
+      }
+      const titleEl = document.getElementById('dcConfirmTitle');
+      const msgEl = document.getElementById('dcConfirmMessage');
+      const okBtn = document.getElementById('dcConfirmOkBtn');
+      const iconWrap = document.getElementById('dcConfirmIconWrap');
+      const iconEl = document.getElementById('dcConfirmIcon');
+      const tone = opts.tone || 'danger';
+
+      if (titleEl) titleEl.textContent = opts.title || 'ยืนยันการดำเนินการ';
+      if (msgEl) msgEl.textContent = message;
+      if (okBtn) {
+        okBtn.textContent = opts.confirmText || 'ยืนยัน';
+        okBtn.className = tone === 'success' ? 'btn btn-success px-4' : (tone === 'danger' ? 'btn btn-danger px-4' : 'btn btn-o px-4');
+      }
+      if (iconWrap && iconEl) {
+        if (tone === 'success') {
+          iconWrap.style.background = 'var(--color-success-soft)';
+          iconWrap.style.color = 'var(--color-success)';
+          iconEl.className = 'bi bi-check-circle-fill';
+        } else {
+          iconWrap.style.background = 'var(--color-danger-soft)';
+          iconWrap.style.color = 'var(--color-danger)';
+          iconEl.className = 'bi bi-exclamation-triangle-fill';
+        }
+      }
+
+      return new Promise((resolve) => {
+        pendingConfirmResolve = resolve;
+        confirmModalInst.show();
+      });
+    };
+
+    // Intercept clicks on buttons/forms with data-confirm (preserves button name/value payload 100%)
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest?.('button[data-confirm], input[type="submit"][data-confirm]');
+      if (!btn || btn.dataset.confirmedOnce === '1') return;
+      const form = btn.form || btn.closest('form');
+      if (!form) return;
+      e.preventDefault();
+      const msg = btn.getAttribute('data-confirm') || 'ยืนยันการดำเนินการนี้?';
+      const tone = btn.getAttribute('data-confirm-tone') || 'danger';
+      const title = btn.getAttribute('data-confirm-title') || 'ยืนยันการดำเนินการ';
+      const confirmText = btn.getAttribute('data-confirm-ok') || 'ยืนยัน';
+      window.dcConfirmAction(msg, { tone, title, confirmText }).then((ok) => {
+        if (!ok) return;
+        btn.dataset.confirmedOnce = '1';
+        if (typeof form.requestSubmit === 'function') {
+          form.requestSubmit(btn);
+        } else {
+          if (btn.name) {
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = btn.name;
+            hidden.value = btn.value;
+            form.appendChild(hidden);
+          }
+          form.submit();
+        }
+      });
+    });
+
+    // Global Non-Intrusive Form Submit Loading Feedback & Double-Submit Guard
+    document.addEventListener('submit', (e) => {
+      const form = e.target;
+      if (!(form instanceof HTMLFormElement)) return;
+      if ((form.method || 'get').toLowerCase() !== 'post') return;
+      if (form.hasAttribute('data-no-loading') || form.id === 'sf') return;
+
+      if (form.dataset.dcSubmitting === '1') {
+        e.preventDefault();
+        return;
+      }
+      form.dataset.dcSubmitting = '1';
+
+      const submitter = e.submitter || form.querySelector('button[type="submit"], button:not([type])');
+      if (submitter && submitter instanceof HTMLButtonElement) {
+        if (!submitter.dataset.origHtml) {
+          submitter.dataset.origHtml = submitter.innerHTML;
+        }
+        setTimeout(() => {
+          submitter.disabled = true;
+          submitter.setAttribute('aria-busy', 'true');
+          submitter.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>กำลังดำเนินการ...';
+        }, 0);
+      }
+      window.addEventListener('pageshow', () => {
+        delete form.dataset.dcSubmitting;
+        if (submitter && submitter instanceof HTMLButtonElement && submitter.dataset.origHtml) {
+          submitter.disabled = false;
+          submitter.removeAttribute('aria-busy');
+          submitter.innerHTML = submitter.dataset.origHtml;
+        }
+      }, { once: true });
     });
   });
 })();

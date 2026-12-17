@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../config.php';
+date_default_timezone_set('Asia/Bangkok');
 if (!defined('PROJECT_ROOT')) {
     define('PROJECT_ROOT', dirname(__DIR__));
 }
@@ -165,6 +166,10 @@ function ensure_schema(PDO $pdo): void
             'shop_brand_en' => 'dekcomcoffee',
             'shop_subtitle' => 'สวัสดี สั่งเครื่องดื่มได้เลย',
             'shop_open' => '1',
+            'open_time' => '08:00',
+            'close_time' => '17:00',
+            'auto_schedule' => '0',
+            'closed_message' => '',
             'shop_announcement' => 'ชงสดทุกแก้ว ราคาประหยัด 20-25 บาท สแกนจ่ายรับคิวได้ทันที',
             'prep_time_min' => '5',
             'promptpay_id' => PROMPTPAY_ID,
@@ -293,6 +298,10 @@ function get_settings(bool $fresh = false): array
         'shop_brand_en' => 'dekcomcoffee',
         'shop_subtitle' => 'สวัสดี สั่งเครื่องดื่มได้เลย',
         'shop_open' => '1',
+        'open_time' => '08:00',
+        'close_time' => '17:00',
+        'auto_schedule' => '0',
+        'closed_message' => '',
         'shop_announcement' => '',
         'prep_time_min' => '5',
         'promptpay_id' => PROMPTPAY_ID,
@@ -314,6 +323,68 @@ function setting(string $key, string $default = ''): string
 {
     $all = get_settings();
     return $all[$key] ?? $default;
+}
+
+/**
+ * Computes effective store open/closed status from manual switch and optional schedule.
+ */
+function get_shop_status(?array $settings = null): array
+{
+    $s = $settings ?? get_settings();
+    $manualOpen = ($s['shop_open'] ?? '1') === '1';
+    $autoSchedule = ($s['auto_schedule'] ?? '0') === '1';
+    $openTime = trim((string)($s['open_time'] ?? '08:00'));
+    $closeTime = trim((string)($s['close_time'] ?? '17:00'));
+    if (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $openTime)) {
+        $openTime = '08:00';
+    }
+    if (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $closeTime)) {
+        $closeTime = '17:00';
+    }
+    $customClosedMsg = trim((string)($s['closed_message'] ?? ''));
+    $hoursLabel = "{$openTime} – {$closeTime} น.";
+
+    $nowHm = date('H:i');
+    $withinSchedule = true;
+    if ($openTime !== $closeTime) {
+        if ($openTime < $closeTime) {
+            $withinSchedule = ($nowHm >= $openTime && $nowHm < $closeTime);
+        } else {
+            // Overnight operating hours (e.g. 20:00 - 02:00)
+            $withinSchedule = ($nowHm >= $openTime || $nowHm < $closeTime);
+        }
+    }
+
+    if (!$manualOpen) {
+        $isOpen = false;
+        $reason = 'manual';
+        $badgeText = 'ปิดร้าน';
+        $closedMsg = $customClosedMsg !== '' ? $customClosedMsg : 'ขออภัย ขณะนี้ร้านปิดรับออเดอร์ชั่วคราว';
+    } elseif ($autoSchedule && !$withinSchedule) {
+        $isOpen = false;
+        $reason = 'schedule';
+        $badgeText = 'ปิดร้าน (นอกเวลาทำการ)';
+        $closedMsg = $customClosedMsg !== '' ? $customClosedMsg : "ขณะนี้อยู่นอกเวลาทำการ (เปิดให้บริการ {$hoursLabel})";
+    } else {
+        $isOpen = true;
+        $reason = 'open';
+        $badgeText = 'เปิดร้านอยู่';
+        $closedMsg = '';
+    }
+
+    return [
+        'is_open' => $isOpen,
+        'manual_open' => $manualOpen,
+        'auto_schedule' => $autoSchedule,
+        'open_time' => $openTime,
+        'close_time' => $closeTime,
+        'hours_label' => $hoursLabel,
+        'within_schedule' => $withinSchedule,
+        'reason' => $reason,
+        'badge_text' => $badgeText,
+        'closed_message' => $closedMsg,
+        'custom_closed_message' => $customClosedMsg,
+    ];
 }
 
 function h($s): string

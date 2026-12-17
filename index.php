@@ -3,7 +3,8 @@ require __DIR__ . '/includes/layout.php';
 
 $settings = get_settings();
 $member = current_member();
-$shopOpen = ($settings['shop_open'] ?? '1') === '1';
+$shopStatus = get_shop_status($settings);
+$shopOpen = $shopStatus['is_open'];
 
 $products = db()->query("SELECT * FROM products WHERE active=1 ORDER BY sort ASC, id ASC")->fetchAll();
 $groupedProducts = [];
@@ -19,26 +20,80 @@ site_header('สั่งเครื่องดื่มออนไลน์'
   <!-- Left Workspace: Store Status Strip, Sticky Filters & Categorized Drink Grid -->
   <div class="app-menu-pane">
     <section class="store-status-strip" aria-label="สถานะร้านและการสั่งซื้อ">
-      <div class="store-status-main">
-        <h1 class="store-headline"><?= h($settings['shop_name']) ?> — <?= h($settings['shop_subtitle']) ?></h1>
-        <p class="store-subcopy">
-          <?= !empty($settings['shop_announcement']) ? h($settings['shop_announcement']) : 'ชงสดใหม่แก้วต่อแก้ว ราคาประหยัด 20–25 บาท สั่งล่วงหน้าและรับคิวทันที' ?>
-        </p>
-      </div>
-      <div class="store-status-meta">
-        <?php if (!$shopOpen): ?>
-          <span class="badge bg-danger px-3 py-2"><i class="bi bi-clock-history me-1" aria-hidden="true"></i> ขณะนี้ร้านปิดรับออเดอร์ชั่วคราว</span>
-        <?php else: ?>
-          <div class="store-live-pill">
-            <span class="shop-open-dot" aria-hidden="true"></span>
-            <span class="store-open-text">เปิดให้บริการ</span>
-            <span class="text-muted">· เตรียม ~<?= (int)($settings['prep_time_min'] ?? 5) ?> นาที</span>
+      <!-- Subtle Architectural Roast Contour Pattern -->
+      <svg class="store-hero-bg-art" viewBox="0 0 800 220" fill="none" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-20 190 C 160 120, 320 230, 520 130 C 640 70, 740 120, 820 40" stroke="#fc642d" stroke-opacity="0.18" stroke-width="1.5"/>
+        <path d="M-20 215 C 190 155, 360 250, 560 155 C 675 100, 760 145, 830 78" stroke="#ffb89e" stroke-opacity="0.12" stroke-width="1"/>
+        <circle cx="675" cy="112" r="96" stroke="#fc642d" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="4 6"/>
+        <circle cx="675" cy="112" r="68" stroke="#ffb89e" stroke-opacity="0.12" stroke-width="1"/>
+      </svg>
+
+      <div class="store-hero-top">
+        <div class="store-status-main">
+          <h1 class="store-headline">
+            <?php if ($shopOpen): ?>
+              <?= h($settings['shop_name']) ?> — <?= h($settings['shop_subtitle']) ?>
+            <?php else: ?>
+              <?= h($settings['shop_name']) ?> — เปิดให้บริการอีกครั้งเวลา <?= h($shopStatus['open_time']) ?> น.
+            <?php endif; ?>
+          </h1>
+          <p class="store-subcopy">
+            <?php if ($shopOpen): ?>
+              <?= !empty($settings['shop_announcement']) ? h($settings['shop_announcement']) : 'ชงสดใหม่แก้วต่อแก้ว ราคาประหยัด 20–25 บาท สั่งล่วงหน้าและรับคิวทันที' ?>
+            <?php else: ?>
+              สามารถดูเมนูเครื่องดื่มล่วงหน้าได้ ระบบจะเปิดรับออเดอร์ออนไลน์ทันทีเมื่อร้านเปิดให้บริการ
+            <?php endif; ?>
+          </p>
+          <div class="store-hero-status mt-3">
+            <?php if (!$shopOpen): ?>
+              <div class="store-closed-meta-row d-flex align-items-center gap-2 flex-wrap">
+                <span class="store-closed-badge"><i class="bi bi-clock-history me-1" aria-hidden="true"></i> <?= h($shopStatus['badge_text']) ?></span>
+                <span class="store-hours-chip"><i class="bi bi-calendar-event me-1" aria-hidden="true"></i>เวลาทำการ <?= h($shopStatus['hours_label']) ?></span>
+              </div>
+              <div class="store-closed-notice-strip">
+                <i class="bi bi-info-circle flex-shrink-0" aria-hidden="true"></i>
+                <span><?= h($shopStatus['closed_message']) ?></span>
+              </div>
+            <?php else: ?>
+              <div class="store-live-pill">
+                <span class="shop-open-dot" aria-hidden="true"></span>
+                <span class="store-open-text">เปิดให้บริการ</span>
+                <span class="store-prep-text">· <?= h($shopStatus['hours_label']) ?> · ชงสด ~<?= (int)($settings['prep_time_min'] ?? 5) ?> นาที</span>
+              </div>
+            <?php endif; ?>
           </div>
-        <?php endif; ?>
-        <div class="store-flow-cues d-none d-md-flex" aria-label="ขั้นตอนการสั่งซื้อ">
-          <span><i class="bi bi-cup-straw me-1" aria-hidden="true"></i>เลือกเมนูและความหวาน</span>
-          <span><i class="bi bi-qr-code-scan me-1" aria-hidden="true"></i>สแกนจ่าย PromptPay</span>
-          <span><i class="bi bi-bell me-1" aria-hidden="true"></i>รับแจ้งเตือนคิว</span>
+        </div>
+
+        <!-- Bespoke Brand Iced Coffee Vector Illustration -->
+        <div class="store-hero-art" aria-hidden="true">
+          <svg width="132" height="132" viewBox="0 0 132 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Soft circular emblem plate -->
+            <circle cx="66" cy="68" r="52" fill="#2e2420" stroke="#fc642d" stroke-opacity="0.45" stroke-width="1.5"/>
+            <!-- Rising aroma lines -->
+            <path class="hero-steam-1" d="M52 24 C49 18, 55 13, 52 7" stroke="#ffb89e" stroke-width="2" stroke-linecap="round"/>
+            <path class="hero-steam-2" d="M82 26 C85 20, 79 15, 82 9" stroke="#fc642d" stroke-width="2" stroke-linecap="round"/>
+            <!-- Straw -->
+            <path d="M74 16 L67 44" stroke="#fc642d" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- Domed café lid -->
+            <path d="M40 48 C40 33, 92 33, 92 48 Z" fill="#fff5f0" fill-opacity="0.14" stroke="#ffe6dc" stroke-width="2"/>
+            <rect x="36" y="46" width="60" height="7" rx="3.5" fill="#fff5f0" stroke="#cc3c0a" stroke-width="1.5"/>
+            <!-- Tapered cup body -->
+            <path d="M41 53 L48 106 C48.5 110, 51.5 112, 55 112 L77 112 C80.5 112, 83.5 110, 84 106 L91 53 Z" fill="#fff5f0"/>
+            <!-- Layered espresso & coral crema waves inside cup -->
+            <path d="M43.2 70 C52 65, 62 75, 72 69 C80 65, 85 68, 88.8 70 L84 106 C83.5 110, 80.5 112, 77 112 L55 112 C51.5 112, 48.5 110, 48 106 Z" fill="#cc3c0a"/>
+            <path d="M44.8 84 C54 79, 64 88, 76 82 C82 79, 85.5 81, 87.2 83 L84 106 C83.5 110, 80.5 112, 77 112 L55 112 C51.5 112, 48.5 110, 48 106 Z" fill="#992804"/>
+            <!-- Ice cubes -->
+            <rect x="51" y="57" width="12" height="12" rx="3" transform="rotate(-10 51 57)" fill="#ffe6dc" stroke="#fc642d" stroke-width="1.3"/>
+            <rect x="67" y="56" width="12" height="12" rx="3" transform="rotate(12 67 56)" fill="#ffffff" stroke="#fc642d" stroke-width="1.3"/>
+            <!-- Brand coral cup sleeve badge -->
+            <circle cx="66" cy="87" r="9.5" fill="#221b18" stroke="#ffb89e" stroke-width="1.5"/>
+            <path d="M62.5 87.5 C64 83.5, 68 83.5, 69.5 87.5 C68 91.5, 64 91.5, 62.5 87.5 Z" fill="#fc642d"/>
+            <!-- Small floating coffee bean & sparkle accents -->
+            <ellipse cx="24" cy="54" rx="5.5" ry="3.8" transform="rotate(-32 24 54)" fill="#fc642d"/>
+            <path d="M21 56 C23.5 54, 24.5 53, 27 52" stroke="#221b18" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M108 42 L110 47 L115 49 L110 51 L108 56 L106 51 L101 49 L106 47 Z" fill="#ffb89e"/>
+            <circle cx="107" cy="88" r="3" fill="#fc642d"/>
+          </svg>
         </div>
       </div>
     </section>
@@ -50,13 +105,18 @@ site_header('สั่งเครื่องดื่มออนไลน์'
           <label for="searchInput" class="visually-hidden">ค้นหาชื่อเมนู หรือหมวดหมู่เครื่องดื่ม</label>
           <input id="searchInput" type="search" placeholder="ค้นหาเมนู เช่น ลาเต้, ชาเย็น...">
         </div>
-        <div class="cat-scroll" id="catBar" role="group" aria-label="กรองตามหมวดหมู่เครื่องดื่ม">
-          <button type="button" class="cat-pill active" data-cat="all" aria-pressed="true">ทั้งหมด (<?= count($products) ?>)</button>
-          <?php foreach ($categories as $cat): ?>
-            <button type="button" class="cat-pill" data-cat="<?= h($cat) ?>" aria-pressed="false">
-              <?= h($cat) ?> (<?= count($groupedProducts[$cat]) ?>)
-            </button>
-          <?php endforeach; ?>
+        <div class="cat-scroll-wrap" id="catScrollWrap">
+          <div class="cat-scroll" id="catBar" role="group" aria-label="กรองตามหมวดหมู่เครื่องดื่ม">
+            <button type="button" class="cat-pill active" data-cat="all" aria-pressed="true">ทั้งหมด <span class="cat-pill-count">(<?= count($products) ?>)</span></button>
+            <?php foreach ($categories as $cat): ?>
+              <button type="button" class="cat-pill" data-cat="<?= h($cat) ?>" aria-pressed="false">
+                <?= h($cat) ?> <span class="cat-pill-count">(<?= count($groupedProducts[$cat]) ?>)</span>
+              </button>
+            <?php endforeach; ?>
+          </div>
+          <button type="button" class="cat-scroll-hint-btn d-lg-none" id="catScrollNextBtn" aria-label="เลื่อนดูหมวดหมู่เพิ่มเติม" title="เลื่อนดูหมวดหมู่เพิ่มเติม">
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+          </button>
         </div>
       </div>
     </section>
@@ -147,13 +207,13 @@ site_header('สั่งเครื่องดื่มออนไลน์'
   <aside class="order-tray-panel" id="orderTrayPanel" aria-label="สรุปรายการสั่งซื้อและชำระเงิน">
     <div class="order-tray-head">
       <div class="d-flex align-items-center gap-2 min-width-0">
-        <i class="bi bi-bag-check-fill fs-5" style="color:var(--o1)" aria-hidden="true"></i>
-        <h2 class="h6 fw-bold mb-0">ออเดอร์ของคุณ</h2>
+        <i class="bi bi-bag-check-fill fs-5 text-white" aria-hidden="true"></i>
+        <h2 class="h6 fw-bold mb-0 text-white">ออเดอร์ของคุณ</h2>
         <span class="order-tray-cup-pill" id="modalCupCount">0</span>
       </div>
       <div class="d-flex align-items-center gap-2">
-        <button type="button" class="btn-clear-cart d-none" id="clearCartBtn">ล้างรายการ</button>
-        <button type="button" class="btn-close d-lg-none" id="closeOrderTrayBtn" aria-label="ปิดหน้าต่างตะกร้า"></button>
+        <button type="button" class="btn-clear-cart d-none" id="clearCartBtn"><i class="bi bi-trash3" aria-hidden="true"></i> ล้างรายการ</button>
+        <button type="button" class="btn-close btn-close-white d-lg-none" id="closeOrderTrayBtn" aria-label="ปิดหน้าต่างตะกร้า"></button>
       </div>
     </div>
 
@@ -182,12 +242,12 @@ site_header('สั่งเครื่องดื่มออนไลน์'
       <div class="row g-2 mb-2">
         <div class="col-6">
           <label for="custName" class="form-label small fw-semibold mb-1">ชื่อผู้รับ</label>
-          <input id="custName" class="form-control form-control-sm" placeholder="ชื่อเล่น / ชื่อผู้รับ"
+          <input id="custName" autocomplete="name" class="form-control form-control-sm" placeholder="ชื่อเล่น / ชื่อผู้รับ"
             value="<?= h($member['full_name'] ?? $member['username'] ?? '') ?>">
         </div>
         <div class="col-6">
           <label for="custPhone" class="form-label small fw-semibold mb-1">เบอร์โทร</label>
-          <input id="custPhone" type="tel" data-digits-only="1" inputmode="numeric" pattern="[0-9]*" maxlength="10" class="form-control form-control-sm" placeholder="0812345678"
+          <input id="custPhone" type="tel" autocomplete="tel" data-digits-only="1" inputmode="numeric" pattern="[0-9]*" maxlength="10" class="form-control form-control-sm" placeholder="0812345678"
             value="<?= h($member['phone'] ?? '') ?>">
         </div>
         <div class="col-12">
@@ -207,20 +267,29 @@ site_header('สั่งเครื่องดื่มออนไลน์'
       </div>
 
       <div id="cartErr" class="text-danger small mb-2 fw-semibold" role="alert" aria-live="assertive"></div>
-      <button type="button" id="checkoutBtn" class="btn btn-o w-100 py-2">
-        <i class="bi bi-qr-code-scan me-1" aria-hidden="true"></i> สั่งซื้อและชำระผ่าน QR PromptPay
-      </button>
+      <?php if (!$shopOpen): ?>
+        <div class="small text-danger bg-danger bg-opacity-10 rounded-3 px-3 py-2 mb-2 fw-medium">
+          <i class="bi bi-info-circle me-1" aria-hidden="true"></i><?= h($shopStatus['closed_message']) ?>
+        </div>
+        <button type="button" id="checkoutBtn" class="btn btn-secondary w-100 py-2" disabled aria-disabled="true">
+          <i class="bi bi-lock-fill me-1" aria-hidden="true"></i> ปิดรับออเดอร์ชั่วคราว
+        </button>
+      <?php else: ?>
+        <button type="button" id="checkoutBtn" class="btn btn-o w-100 py-2">
+          <i class="bi bi-qr-code-scan me-1" aria-hidden="true"></i> สั่งซื้อและชำระผ่าน QR PromptPay
+        </button>
+      <?php endif; ?>
     </div>
   </aside>
 </div>
 
 <!-- Mobile Floating Bottom Cart Summary Bar (< 992px) -->
-<div class="cart-float-wrap d-lg-none" id="cartFloatWrap" style="display:none">
+<div class="cart-float-wrap d-lg-none" id="cartFloatWrap" aria-hidden="true">
   <button type="button" class="cart-float-bar" id="cartFloatBtn" aria-controls="orderTrayPanel" aria-label="เปิดตะกร้าคำสั่งซื้อ">
     <span class="d-flex align-items-center gap-3">
       <span class="cart-count-pill" id="cartCountBadge">0</span>
       <span>
-        <span class="d-block fw-semibold lh-sm">ดูออเดอร์ (<span id="cartCount">0</span> แก้ว)</span>
+        <span class="d-block fw-semibold lh-sm">ดูออเดอร์<span id="cartCount" class="visually-hidden">0</span></span>
         <span class="d-block small" style="font-size:.78rem;color:#ffe6dc">แตะเพื่อตรวจสอบและชำระเงิน</span>
       </span>
     </span>
@@ -253,20 +322,20 @@ site_header('สั่งเครื่องดื่มออนไลน์'
 
         <div class="d-flex justify-content-between align-items-center mb-2">
           <span class="fw-semibold small text-secondary">ระดับความหวาน</span>
-          <span class="badge" style="background:var(--o-soft);color:var(--o-dark);border:1px solid var(--o-border)">ขนาดมาตรฐาน</span>
+          <span class="sw-size-badge">ขนาดมาตรฐาน</span>
         </div>
-        <div class="d-flex flex-wrap gap-2 mb-2" id="swOptions" role="group" aria-label="เลือกระดับความหวาน"></div>
+        <div class="sw-options-grid mb-2" id="swOptions" role="group" aria-label="เลือกระดับความหวาน"></div>
         <div id="swTierDesc" class="small text-muted mb-3"></div>
 
-        <div class="d-flex justify-content-between align-items-center p-3 rounded-3 border mb-2" style="background:var(--bg-page)">
+        <div class="d-flex justify-content-between align-items-center p-3 rounded-3 border mb-2" style="background:var(--o-soft);border-color:var(--o-border)!important">
           <div>
             <div class="fw-semibold">จำนวนที่ต้องการสั่ง</div>
             <div class="small text-muted" id="swStockHint" aria-live="polite"></div>
           </div>
-          <div class="d-flex align-items-center gap-3">
-            <button type="button" class="btn btn-outline-o px-3 py-1" id="swMinus" aria-label="ลดจำนวน">−</button>
-            <b class="fs-5" id="swQty" aria-live="polite">1</b>
-            <button type="button" class="btn btn-outline-o px-3 py-1" id="swPlus" aria-label="เพิ่มจำนวน">+</button>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-outline-o btn-touch p-0 fs-5" id="swMinus" aria-label="ลดจำนวน">−</button>
+            <b class="fs-5 px-2 text-center" style="min-width:2.2rem" id="swQty" aria-live="polite">1</b>
+            <button type="button" class="btn btn-outline-o btn-touch p-0 fs-5" id="swPlus" aria-label="เพิ่มจำนวน">+</button>
           </div>
         </div>
         <div id="swModalErr" class="small text-danger fw-medium mb-3" role="alert" aria-live="assertive"></div>

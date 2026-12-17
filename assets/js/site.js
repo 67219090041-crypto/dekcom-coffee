@@ -35,8 +35,11 @@
 
   window.syncNavCartBadge = function() {
     const badge = document.getElementById('navCartBadge');
+    const drawerBadge = document.getElementById('navCartDrawerBadge');
+    const mobBadge = document.getElementById('mobileTopCartBadge');
     const btn = document.getElementById('navCartBtn');
-    if (!badge && !btn) return;
+    const mobBtn = document.getElementById('mobileTopCartBtn');
+    if (!badge && !drawerBadge && !mobBadge && !btn && !mobBtn) return;
     let count = 0;
     try {
       const items = JSON.parse(localStorage.getItem('dekcom_cart_v2') || '[]');
@@ -44,13 +47,14 @@
         count = items.reduce((sum, it) => sum + (parseInt(it?.qty, 10) || 0), 0);
       }
     } catch (_) {}
-    if (badge) {
-      badge.textContent = String(count);
-      badge.classList.toggle('d-none', count <= 0);
-    }
-    if (btn) {
-      btn.setAttribute('aria-label', count > 0 ? `เปิดตะกร้าคำสั่งซื้อ (${count} แก้ว)` : 'เปิดตะกร้าคำสั่งซื้อ');
-    }
+    [badge, drawerBadge, mobBadge].forEach((el) => {
+      if (!el) return;
+      el.textContent = String(count);
+      el.classList.toggle('d-none', count <= 0);
+    });
+    const label = count > 0 ? `เปิดตะกร้าคำสั่งซื้อ (${count} แก้ว)` : 'เปิดตะกร้าคำสั่งซื้อ';
+    if (btn) btn.setAttribute('aria-label', label);
+    if (mobBtn) mobBtn.setAttribute('aria-label', label);
   };
 
   function fallbackCopy(text, onDone) {
@@ -198,6 +202,7 @@
     const floatBtnTrigger = document.getElementById('cartFloatBtn');
 
     let cart = [];
+    let prevCartCount = 0;
     let undoCartSnapshot = null;
     let isConfirmingClear = false;
     let clearConfirmTimer = null;
@@ -205,10 +210,16 @@
     let selectedSweet = '50%';
     let selectedQty = 1;
 
+    let lastTrayOpener = null;
+
     window.openOrderTray = function() {
+      lastTrayOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       if (window.innerWidth < 992) {
+        trayPanel.setAttribute('role', 'dialog');
+        trayPanel.setAttribute('aria-modal', 'true');
         trayPanel.classList.add('is-open');
         document.body.classList.add('order-tray-open');
+        setTimeout(() => (closeTrayBtn || $('#custName'))?.focus(), 60);
       } else {
         trayPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         $('#custName')?.focus();
@@ -216,9 +227,16 @@
     };
 
     window.closeOrderTray = function() {
+      const wasOpen = trayPanel.classList.contains('is-open');
       trayPanel.classList.remove('is-open');
+      trayPanel.removeAttribute('role');
+      trayPanel.removeAttribute('aria-modal');
       document.body.classList.remove('order-tray-open');
       resetClearConfirm();
+      if (wasOpen && lastTrayOpener && typeof lastTrayOpener.focus === 'function') {
+        lastTrayOpener.focus();
+      }
+      lastTrayOpener = null;
     };
 
     floatBtnTrigger?.addEventListener('click', window.openOrderTray);
@@ -234,6 +252,25 @@
         window.closeOrderTray();
       }
     });
+
+    // Mobile Category Chips Horizontal Scroll Indicator & One-Tap Nudge
+    const catScrollWrap = document.getElementById('catScrollWrap');
+    const catBarEl = document.getElementById('catBar');
+    const catNextBtn = document.getElementById('catScrollNextBtn');
+    if (catScrollWrap && catBarEl) {
+      const syncCatScrollHint = () => {
+        const maxScroll = catBarEl.scrollWidth - catBarEl.clientWidth;
+        const atEnd = maxScroll <= 6 || catBarEl.scrollLeft >= maxScroll - 6;
+        catScrollWrap.classList.toggle('at-end', atEnd);
+        catScrollWrap.classList.toggle('can-scroll-left', catBarEl.scrollLeft > 6);
+      };
+      catBarEl.addEventListener('scroll', syncCatScrollHint, { passive: true });
+      window.addEventListener('resize', syncCatScrollHint, { passive: true });
+      catNextBtn?.addEventListener('click', () => {
+        catBarEl.scrollBy({ left: 170, behavior: 'smooth' });
+      });
+      syncCatScrollHint();
+    }
 
     try {
       cart = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]') || [];
@@ -257,7 +294,7 @@
       const btn = $('#clearCartBtn');
       if (btn) {
         btn.classList.remove('is-confirming');
-        btn.textContent = 'ล้างรายการ';
+        btn.innerHTML = '<i class="bi bi-trash3" aria-hidden="true"></i> ล้างรายการ';
       }
     }
 
@@ -412,7 +449,7 @@
     const sweetLabels = {
       '0%': 'ไม่ใส่น้ำตาลเลย · รสชาติเข้มเต็มคำ',
       '25%': 'หวานน้อยมาก · หอมกลมกล่อม',
-      '50%': 'หวานน้อยกำลังดี (แนะนำสำหรับทุกเมนู)',
+      '50%': 'หวานน้อยกำลังดี · รสชาติสมดุล',
       '75%': 'หวานปานกลาง · กลมกล่อมลงตัว',
       '100%': 'หวานปกติ · เข้มข้นเต็มรสสูตรร้าน',
     };
@@ -462,7 +499,8 @@
           b.type = 'button';
           b.className = 'sweet-pill' + (sw === selectedSweet ? ' active' : '');
           b.setAttribute('aria-pressed', sw === selectedSweet ? 'true' : 'false');
-          b.textContent = sw === '50%' ? 'หวาน 50% (แนะนำ)' : 'หวาน ' + sw;
+          b.textContent = sw;
+          b.setAttribute('aria-label', 'ระดับความหวาน ' + sw);
           b.onclick = () => {
             selectedSweet = sw;
             wrap.querySelectorAll('.sweet-pill').forEach((x) => {
@@ -554,23 +592,137 @@
       list.innerHTML = '';
       if ($('#cartErr')) $('#cartErr').textContent = '';
 
+      let openSweetMenuEl = null;
+      let openSweetTriggerEl = null;
+
+      function closeSweetMenu() {
+        if (openSweetMenuEl) {
+          openSweetMenuEl.remove();
+          openSweetMenuEl = null;
+        }
+        if (openSweetTriggerEl) {
+          openSweetTriggerEl.setAttribute('aria-expanded', 'false');
+          openSweetTriggerEl.classList.remove('is-open');
+          openSweetTriggerEl = null;
+        }
+      }
+
+      if (!window._dcSweetDropdownBound) {
+        window._dcSweetDropdownBound = true;
+        document.addEventListener('click', (ev) => {
+          if (!ev.target.closest?.('.cart-sweet-trigger, .cart-sweet-popover')) {
+            document.querySelectorAll('.cart-sweet-popover').forEach((m) => m.remove());
+            document.querySelectorAll('.cart-sweet-trigger.is-open').forEach((t) => {
+              t.classList.remove('is-open');
+              t.setAttribute('aria-expanded', 'false');
+            });
+          }
+        });
+        document.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape') {
+            document.querySelectorAll('.cart-sweet-popover').forEach((m) => m.remove());
+            document.querySelectorAll('.cart-sweet-trigger.is-open').forEach((t) => {
+              t.classList.remove('is-open');
+              t.setAttribute('aria-expanded', 'false');
+              t.focus();
+            });
+          }
+        });
+        window.addEventListener('resize', () => {
+          document.querySelectorAll('.cart-sweet-popover').forEach((m) => m.remove());
+          document.querySelectorAll('.cart-sweet-trigger.is-open').forEach((t) => {
+            t.classList.remove('is-open');
+            t.setAttribute('aria-expanded', 'false');
+          });
+        }, { passive: true });
+      }
+
+      function getProductSweetOptions(productId, currentSweet) {
+        const btn = document.querySelector(`.add-btn[data-id="${productId}"]`);
+        const raw = btn?.dataset?.sweet || '0%,25%,50%,75%,100%';
+        const opts = raw.split(',').map((s) => s.trim()).filter(Boolean);
+        if (currentSweet && !opts.includes(currentSweet)) {
+          opts.push(currentSweet);
+        }
+        return opts.length ? opts : ['0%', '25%', '50%', '75%', '100%'];
+      }
+
+      closeSweetMenu();
+      document.querySelectorAll('.cart-sweet-popover').forEach((m) => m.remove());
+
       cart.forEach((item, idx) => {
         count += item.qty;
         total += item.qty * item.price;
+        const sweetOpts = getProductSweetOptions(item.id, item.sweetness);
+        const isOne = item.qty <= 1;
         const row = document.createElement('div');
         row.className = 'd-flex justify-content-between align-items-center py-2 my-1 border-bottom gap-2';
         row.innerHTML = `
           <div style="min-width:0">
             <div class="fw-semibold text-truncate">${item.name}</div>
-            <div class="small text-muted">หวาน ${item.sweetness} · ฿${item.price}/แก้ว</div>
+            <div class="cart-item-meta">
+              <button type="button" class="cart-sweet-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="ปรับระดับความหวาน ${escAttr(item.name)} (ปัจจุบัน หวาน ${escAttr(item.sweetness)})">
+                <span>หวาน ${escAttr(item.sweetness)}</span>
+                <i class="bi bi-chevron-down cart-sweet-chevron" aria-hidden="true"></i>
+              </button>
+              <span class="small text-muted">· ฿${item.price}/แก้ว</span>
+            </div>
           </div>
           <div class="d-flex align-items-center gap-1 flex-shrink-0">
-            <button type="button" class="cart-step-btn" onclick="updCart(${idx}, -1)" aria-label="ลดจำนวน ${escAttr(item.name)} หวาน ${escAttr(item.sweetness)}">−</button>
+            <button type="button" class="cart-step-btn ${isOne ? 'is-remove' : ''}" onclick="updCart(${idx}, -1)" aria-label="${isOne ? 'ลบ ' + escAttr(item.name) + ' ออกจากตะกร้า' : 'ลดจำนวน ' + escAttr(item.name) + ' หวาน ' + escAttr(item.sweetness)}" title="${isOne ? 'ลบรายการนี้ออก' : 'ลดจำนวน'}">${isOne ? '<i class="bi bi-trash3" aria-hidden="true"></i>' : '−'}</button>
             <b class="px-1" style="min-width:22px;text-align:center">${item.qty}</b>
             <button type="button" class="cart-step-btn" onclick="updCart(${idx}, 1)" aria-label="เพิ่มจำนวน ${escAttr(item.name)} หวาน ${escAttr(item.sweetness)}">+</button>
             <span class="ms-2 fw-bold text-end price" style="min-width:50px">฿${item.qty * item.price}</span>
           </div>
         `;
+        const triggerBtn = row.querySelector('.cart-sweet-trigger');
+        triggerBtn?.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const alreadyOpen = triggerBtn.classList.contains('is-open');
+          document.querySelectorAll('.cart-sweet-popover').forEach((m) => m.remove());
+          document.querySelectorAll('.cart-sweet-trigger.is-open').forEach((t) => {
+            t.classList.remove('is-open');
+            t.setAttribute('aria-expanded', 'false');
+          });
+          if (alreadyOpen) {
+            openSweetMenuEl = null;
+            openSweetTriggerEl = null;
+            return;
+          }
+          const menu = document.createElement('div');
+          menu.className = 'cart-sweet-popover';
+          menu.setAttribute('role', 'listbox');
+          menu.setAttribute('aria-label', `เลือกระดับความหวานสำหรับ ${item.name}`);
+          sweetOpts.forEach((sw) => {
+            const isSel = sw === item.sweetness;
+            const optBtn = document.createElement('button');
+            optBtn.type = 'button';
+            optBtn.className = 'cart-sweet-option' + (isSel ? ' is-selected' : '');
+            optBtn.setAttribute('role', 'option');
+            optBtn.setAttribute('aria-selected', isSel ? 'true' : 'false');
+            optBtn.innerHTML = `<span>หวาน ${escAttr(sw)}</span>${isSel ? '<i class="bi bi-check2 cart-sweet-check" aria-hidden="true"></i>' : ''}`;
+            optBtn.addEventListener('click', (optEv) => {
+              optEv.stopPropagation();
+              closeSweetMenu();
+              window.updCartSweet(idx, sw);
+            });
+            menu.appendChild(optBtn);
+          });
+          document.body.appendChild(menu);
+          const rect = triggerBtn.getBoundingClientRect();
+          const menuH = menu.offsetHeight || 190;
+          const menuW = Math.max(rect.width + 26, 148);
+          const spaceBelow = window.innerHeight - rect.bottom - 12;
+          const topPos = spaceBelow >= menuH ? rect.bottom + 6 : Math.max(12, rect.top - menuH - 6);
+          const leftPos = Math.min(rect.left, window.innerWidth - menuW - 12);
+          menu.style.top = `${topPos}px`;
+          menu.style.left = `${Math.max(12, leftPos)}px`;
+          menu.style.minWidth = `${menuW}px`;
+          triggerBtn.classList.add('is-open');
+          triggerBtn.setAttribute('aria-expanded', 'true');
+          openSweetMenuEl = menu;
+          openSweetTriggerEl = triggerBtn;
+        });
         list.appendChild(row);
       });
 
@@ -578,10 +730,11 @@
         resetClearConfirm();
         if (undoCartSnapshot && undoCartSnapshot.length > 0) {
           list.innerHTML = `
-            <div class="text-center py-4 px-3 rounded-3 border" style="background:var(--o-soft);border-color:var(--o-border)!important">
-              <div class="text-muted small mb-2">ล้างรายการเครื่องดื่มในตะกร้าเรียบร้อยแล้ว</div>
-              <button type="button" class="btn btn-sm btn-outline-o" id="undoClearCartBtn">
-                <i class="bi bi-arrow-counterclockwise me-1"></i> กู้คืนรายการที่เพิ่งลบ (Undo)
+            <div class="order-tray-undo">
+              <div class="text-muted small mb-2">ล้างรายการในตะกร้าเรียบร้อยแล้ว</div>
+              <button type="button" class="btn-undo-cart" id="undoClearCartBtn">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                <span>กู้คืนรายการที่เพิ่งลบ</span>
               </button>
             </div>`;
           document.getElementById('undoClearCartBtn')?.addEventListener('click', () => {
@@ -593,7 +746,16 @@
         } else {
           list.innerHTML = `
             <div class="order-tray-empty">
-              <div class="order-tray-empty-icon"><i class="bi bi-cup-hot" aria-hidden="true"></i></div>
+              <div class="order-tray-empty-art" aria-hidden="true">
+                <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="28" cy="28" r="25" fill="#fff5f0" stroke="#f5d5c6" stroke-width="1.5" stroke-dasharray="3 3"/>
+                  <path d="M32 10 L29 20" stroke="#fc642d" stroke-width="2.5" stroke-linecap="round"/>
+                  <rect x="17" y="20" width="22" height="4" rx="2" fill="#ffe6dc" stroke="#cc3c0a" stroke-width="1.4"/>
+                  <path d="M19 24 L21.5 43 C21.8 44.5 23 45.5 24.5 45.5 H31.5 C33 45.5 34.2 44.5 34.5 43 L37 24 Z" fill="#ffffff" stroke="#cc3c0a" stroke-width="1.5"/>
+                  <path d="M20.2 33 C24 31 30 35 35.8 33 L34.5 43 C34.2 44.5 33 45.5 31.5 45.5 H24.5 C23 45.5 21.8 44.5 21.5 43 Z" fill="#ffe6dc"/>
+                  <circle cx="28" cy="36" r="3" fill="#fc642d"/>
+                </svg>
+              </div>
               <div class="fw-semibold text-dark small mb-1">ยังไม่มีเครื่องดื่มในออเดอร์</div>
               <div class="small text-muted">แตะเลือกเมนูเพื่อปรับความหวานและเพิ่มลงรายการ</div>
             </div>`;
@@ -605,11 +767,25 @@
       if ($('#checkoutBtn')) $('#checkoutBtn').disabled = cart.length === 0;
 
       $('#cartCount').textContent = count;
-      $('#cartCountBadge').textContent = count;
+      const badgeEl = $('#cartCountBadge');
+      if (badgeEl) {
+        badgeEl.textContent = count;
+        if (count > prevCartCount && count > 0) {
+          badgeEl.classList.remove('is-pop');
+          void badgeEl.offsetWidth;
+          badgeEl.classList.add('is-pop');
+        }
+      }
+      prevCartCount = count;
       $('#cartTotal').textContent = total;
       $('#modalCupCount').textContent = count;
       $('#modalTotal').textContent = total;
-      $('#cartFloatWrap').style.display = count > 0 ? 'block' : 'none';
+      const floatWrap = $('#cartFloatWrap');
+      if (floatWrap) {
+        floatWrap.classList.toggle('is-visible', count > 0);
+        floatWrap.setAttribute('aria-hidden', count > 0 ? 'false' : 'true');
+      }
+      document.body.classList.toggle('has-floating-cart', count > 0);
       const floatBtn = $('#cartFloatBtn');
       if (floatBtn) {
         floatBtn.setAttribute('aria-label', `เปิดตะกร้าคำสั่งซื้อ ${count} แก้ว ยอดรวม ${total} บาท`);
@@ -638,6 +814,21 @@
       undoCartSnapshot = null;
       it.qty += delta;
       if (it.qty <= 0) cart.splice(idx, 1);
+      saveCart();
+      renderCart();
+    };
+
+    window.updCartSweet = (idx, newSweet) => {
+      const it = cart[idx];
+      if (!it || !newSweet || it.sweetness === newSweet) return;
+      undoCartSnapshot = null;
+      const existingIdx = cart.findIndex((c, i) => i !== idx && c.id === it.id && c.sweetness === newSweet);
+      if (existingIdx !== -1) {
+        cart[existingIdx].qty += it.qty;
+        cart.splice(idx, 1);
+      } else {
+        it.sweetness = newSweet;
+      }
       saveCart();
       renderCart();
     };
@@ -1119,15 +1310,153 @@
     }, 3500);
   }
 
-  // Profile Reorder Controller (profile.php)
+  // Profile Page Controller (profile.php): Period Filter, 1-Click Reorder Toast, Edit Modal
   function initProfilePage() {
+    const editModalEl = document.getElementById('editProfileModal');
+    if (editModalEl && editModalEl.dataset.autoOpen === '1' && window.bootstrap?.Modal) {
+      new window.bootstrap.Modal(editModalEl).show();
+    }
+
+    // Instant Period Pill Tab Filtering (today / week / month / all)
+    const tabsWrap = document.getElementById('profilePeriodTabs');
+    const summaryEl = document.getElementById('periodSummaryText');
+    const emptyEl = document.getElementById('periodEmptyState');
+    const emptyTitleEl = document.getElementById('periodEmptyTitle');
+    const tableWrap = document.getElementById('profileOrdersTableWrap');
+    const mobileWrap = document.getElementById('profileOrdersMobile');
+
+    const periodMeta = {
+      today: { label: 'วันนี้', empty: 'วันนี้ยังไม่ได้สั่งเครื่องดื่มเลย' },
+      week: { label: 'สัปดาห์นี้', empty: 'สัปดาห์นี้ยังไม่มีรายการสั่งซื้อ' },
+      month: { label: 'เดือนนี้', empty: 'เดือนนี้ยังไม่มีรายการสั่งซื้อ' },
+      all: { label: 'ทั้งหมด', empty: 'ยังไม่มีประวัติคำสั่งซื้อในระบบ' },
+    };
+
+    function applyPeriodFilter(period) {
+      const desktopRows = document.querySelectorAll('#profileOrdersTbody > tr[data-order-item]');
+      const mobileCards = document.querySelectorAll('#profileOrdersMobile > [data-order-item]');
+      let visibleCount = 0;
+      let paidSum = 0;
+
+      const checkMatch = (el) => {
+        if (period === 'today') return el.dataset.today === '1';
+        if (period === 'week') return el.dataset.week === '1';
+        if (period === 'month') return el.dataset.month === '1';
+        return true;
+      };
+
+      desktopRows.forEach((row) => {
+        const show = checkMatch(row);
+        row.classList.toggle('d-none', !show);
+        if (show) {
+          visibleCount++;
+          if (row.dataset.paid === '1') {
+            paidSum += parseFloat(row.dataset.amount || '0') || 0;
+          }
+        }
+      });
+
+      mobileCards.forEach((card) => {
+        const show = checkMatch(card);
+        card.classList.toggle('d-none', !show);
+        if (desktopRows.length === 0 && show) {
+          visibleCount++;
+          if (card.dataset.paid === '1') {
+            paidSum += parseFloat(card.dataset.amount || '0') || 0;
+          }
+        }
+      });
+
+      const meta = periodMeta[period] || periodMeta.all;
+      if (summaryEl) {
+        const formatted = paidSum.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        summaryEl.textContent = `${meta.label}: ${visibleCount} ออเดอร์ · ยอดรวม ฿${formatted}`;
+      }
+      if (emptyEl) {
+        emptyEl.classList.toggle('d-none', visibleCount > 0);
+      }
+      if (emptyTitleEl) {
+        emptyTitleEl.textContent = meta.empty;
+      }
+      if (tableWrap) {
+        tableWrap.classList.toggle('d-md-block', visibleCount > 0);
+      }
+      if (mobileWrap) {
+        mobileWrap.classList.toggle('d-none', visibleCount === 0);
+      }
+    }
+
+    if (tabsWrap) {
+      tabsWrap.querySelectorAll('[data-period]').forEach((tabBtn) => {
+        tabBtn.addEventListener('click', () => {
+          tabsWrap.querySelectorAll('[data-period]').forEach((b) => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          tabBtn.classList.add('active');
+          tabBtn.setAttribute('aria-selected', 'true');
+          applyPeriodFilter(tabBtn.dataset.period || 'all');
+        });
+      });
+    }
+
+    // 1-Click Reorder with Non-Blocking Toast & Checkout Shortcut
+    const toastWrap = document.getElementById('profileToastWrap');
+    let toastTimer = null;
+
+    function showReorderToast(labelText, totalCups) {
+      if (!toastWrap) return;
+      toastWrap.innerHTML = '';
+      const toast = document.createElement('div');
+      toast.className = 'profile-reorder-toast shadow-lg';
+      toast.setAttribute('role', 'status');
+      toast.innerHTML = `
+        <div class="d-flex align-items-start gap-2">
+          <i class="bi bi-bag-check-fill fs-5" style="color:var(--o-brand)" aria-hidden="true"></i>
+          <div class="flex-grow-1 min-width-0">
+            <div class="fw-bold small text-white">เพิ่มลงตะกร้าแล้ว (${totalCups} แก้ว)</div>
+            <div class="small text-truncate" style="color:#e6dbd5;max-width:250px">${labelText}</div>
+          </div>
+          <button type="button" class="btn-close btn-close-white btn-sm" aria-label="ปิด"></button>
+        </div>
+        <div class="d-flex gap-2 mt-2 pt-2" style="border-top:1px solid rgba(255,255,255,0.14)">
+          <a href="index.php?open_cart=1" class="btn btn-sm btn-o rounded-pill flex-grow-1">
+            ไปหน้าชำระเงิน <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+          </a>
+          <a href="index.php" class="btn btn-sm btn-outline-light rounded-pill px-3">เลือกเพิ่ม</a>
+        </div>
+      `;
+      toast.querySelector('.btn-close')?.addEventListener('click', () => toast.remove());
+      toastWrap.appendChild(toast);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.remove(), 6500);
+    }
+
     document.querySelectorAll('.reorder-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         try {
           const items = JSON.parse(btn.dataset.reorder || '[]');
           if (!Array.isArray(items) || items.length === 0) return;
-          localStorage.setItem('dekcom_cart_v2', JSON.stringify(items));
-          location.href = 'index.php?open_cart=1';
+          let existingCart = [];
+          try {
+            existingCart = JSON.parse(localStorage.getItem('dekcom_cart_v2') || '[]') || [];
+          } catch (_) {
+            existingCart = [];
+          }
+          let addedCups = 0;
+          items.forEach((it) => {
+            addedCups += it.qty || 1;
+            const match = existingCart.find((c) => c.id === it.id && c.sweetness === it.sweetness);
+            if (match) {
+              match.qty = Math.min((match.qty || 0) + (it.qty || 1), it.stock || 99);
+              match.stock = it.stock || match.stock;
+            } else {
+              existingCart.push({ ...it });
+            }
+          });
+          localStorage.setItem('dekcom_cart_v2', JSON.stringify(existingCart));
+          window.syncNavCartBadge?.();
+          showReorderToast(btn.dataset.orderLabel || 'รายการเดิมของคุณ', addedCups);
         } catch (_) {}
       });
     });

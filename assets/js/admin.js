@@ -103,13 +103,91 @@
 
   syncSidebarUI();
 
-  // Real-time Notifications Controller
+  // Real-time Role-Aware Notifications & Bell Shake Controller
   const SEEN_KEY = 'dekcom_last_notif_id';
   let lastSeenId = parseInt(sessionStorage.getItem(SEEN_KEY) || '0', 10) || 0;
+  let prevQueueCount = -1;
   let firstFetch = lastSeenId === 0;
+  let currentUnreadCount = 0;
+  let currentLowStockCount = 0;
+  let markReadInFlight = false;
+  const bellBtn = document.getElementById('notifBellBtn');
   const badge = document.getElementById('notifCountBadge');
   const list = document.getElementById('notifList');
   const toastContainer = document.getElementById('toastContainer');
+  const markReadBtn = document.getElementById('markReadBtn');
+
+  function updateBellBadge(count) {
+    if (!badge) return;
+    const safe = Math.max(0, Number(count) || 0);
+    badge.textContent = safe;
+    badge.classList.toggle('d-none', safe === 0);
+  }
+
+  function escapeNotifHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function ringBell() {
+    if (!bellBtn) return;
+    bellBtn.classList.remove('is-ringing');
+    void bellBtn.offsetWidth;
+    bellBtn.classList.add('is-ringing');
+    setTimeout(() => bellBtn.classList.remove('is-ringing'), 1700);
+  }
+
+  function clearUnreadInDom(onlyId = 0) {
+    if (!list) return;
+    const selector = onlyId > 0
+      ? `.notif-item[data-notif-id="${onlyId}"].is-unread`
+      : '.notif-item.is-unread';
+    list.querySelectorAll(selector).forEach((el) => {
+      el.classList.remove('is-unread');
+      el.setAttribute('data-is-read', '1');
+      el.querySelector('.notif-unread-dot')?.remove();
+    });
+  }
+
+  async function markNotifsRead(onlyId = 0, useKeepalive = false) {
+    if (onlyId === 0 && currentUnreadCount === 0) return;
+    if (onlyId === 0 && markReadInFlight) return;
+    if (onlyId === 0) markReadInFlight = true;
+
+    clearUnreadInDom(onlyId);
+    if (onlyId > 0) {
+      currentUnreadCount = Math.max(0, currentUnreadCount - 1);
+    } else {
+      currentUnreadCount = 0;
+    }
+    updateBellBadge(currentUnreadCount + currentLowStockCount);
+
+    const body = onlyId > 0 ? `action=mark_read&id=${encodeURIComponent(onlyId)}` : 'action=mark_read';
+    try {
+      const res = await fetch('api_notifications.php', {
+        method: 'POST',
+        body,
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        keepalive: useKeepalive,
+        credentials: 'same-origin',
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data.unread_count === 'number') {
+          currentUnreadCount = data.unread_count;
+        }
+        if (typeof data.badge_count === 'number') {
+          updateBellBadge(data.badge_count);
+        }
+      }
+    } catch (_) {
+    } finally {
+      if (onlyId === 0) markReadInFlight = false;
+    }
+  }
 
   function showToast(item) {
     if (!toastContainer) return;
@@ -118,45 +196,108 @@
     el.className = 'toast show border shadow-lg mb-2';
     el.style.borderRadius = '12px';
     el.innerHTML = `
-      <div class="toast-header text-white" style="border-radius:12px 12px 0 0;background:${isSlip ? '#0f2942' : '#cc3c0a'}">
-        <strong class="me-auto">${item.title}</strong>
-        <button type="button" class="btn-close btn-close-white" onclick="this.closest('.toast').remove()"></button>
+      <div class="toast-header text-white" style="border-radius:12px 12px 0 0;background:${isSlip ? 'var(--thaiqr-navy)' : 'var(--color-primary)'}">
+        <strong class="me-auto">${escapeNotifHtml(item.title)}</strong>
+        <button type="button" class="btn-close btn-close-white" aria-label="ปิดการแจ้งเตือน" onclick="this.closest('.toast').remove()"></button>
       </div>
       <div class="toast-body bg-white" style="border-radius:0 0 12px 12px">
-        <div class="small mb-2">${item.message}</div>
-        <a href="orders.php?code=${encodeURIComponent(item.order_code)}" class="btn btn-sm btn-o">ตรวจสอบออเดอร์ #${item.order_code}</a>
+        <div class="small mb-2">${escapeNotifHtml(item.message)}</div>
+        <a href="orders.php?code=${encodeURIComponent(item.order_code)}" class="btn btn-sm btn-o">ตรวจสอบออเดอร์ #${escapeNotifHtml(item.order_code)}</a>
       </div>`;
     toastContainer.appendChild(el);
     setTimeout(() => el.remove(), 14000);
   }
 
   async function fetchNotifs() {
-    if (!badge || !list) return;
+    if (!badge || !list || markReadInFlight) return;
     try {
       const res = await fetch('api_notifications.php?_=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json();
-      const unread = data.unread_count || 0;
-      badge.textContent = unread;
-      badge.classList.toggle('d-none', unread === 0);
+      currentUnreadCount = Number(data.unread_count || 0);
+      currentLowStockCount = data.role === 'admin' ? Number(data.low_stock_count || 0) : 0;
+      const badgeCount = typeof data.badge_count === 'number' ? data.badge_count : currentUnreadCount;
+      const queueCount = Number(data.queue_count || 0);
+      const problemCount = Number(data.problem_count || 0);
+      const lowStockAll = Number(data.low_stock_count || 0);
+      updateBellBadge(badgeCount);
+
+      // Sync Sidebar Live Badges (Orders Queue + Low Stock)
+      const sbOrders = document.getElementById('sidebarOrdersBadge');
+      if (sbOrders) {
+        const ordCnt = queueCount + problemCount;
+        sbOrders.textContent = ordCnt;
+        sbOrders.classList.toggle('d-none', ordCnt === 0);
+      }
+      const sbProducts = document.getElementById('sidebarProductsBadge');
+      if (sbProducts) {
+        sbProducts.textContent = lowStockAll;
+        sbProducts.classList.toggle('d-none', lowStockAll === 0);
+      }
+
+      let htmlParts = [];
+      const lowStock = data.low_stock_items || [];
+      if (data.role === 'admin' && lowStock.length > 0) {
+        const names = lowStock.map((x) => `${escapeNotifHtml(x.name)} (${x.stock})`).join(', ');
+        htmlParts.push(`
+          <a href="index.php?stock_view=low" class="notif-item is-stock-alert">
+            <span class="notif-item-icon is-stock" aria-hidden="true"><i class="bi bi-exclamation-triangle-fill"></i></span>
+            <div class="notif-item-body">
+              <div class="notif-item-head">
+                <span class="notif-item-title text-danger">สินค้าใกล้หมดสต๊อก (${data.low_stock_count} เมนู)</span>
+              </div>
+              <div class="notif-item-msg text-dark">${names}</div>
+            </div>
+          </a>`);
+      }
 
       const items = data.items || [];
-      if (items.length === 0) {
-        list.innerHTML = '<div class="text-muted text-center py-3">ยังไม่มีรายการแจ้งเตือน</div>';
+      if (items.length === 0 && htmlParts.length === 0) {
+        list.innerHTML = `
+          <div class="notif-empty-state">
+            <i class="bi bi-bell-slash" aria-hidden="true"></i>
+            <div>ยังไม่มีการแจ้งเตือนใหม่สำหรับวันนี้</div>
+          </div>`;
       } else {
-        list.innerHTML = items.map((n) => `
-          <a href="orders.php?code=${encodeURIComponent(n.order_code)}" class="d-block text-decoration-none text-dark p-2 rounded-2 mb-1 ${n.is_read == 0 ? 'bg-warning bg-opacity-10 border border-warning border-opacity-25' : ''}">
-            <div class="fw-semibold">${n.title}</div>
-            <div class="text-muted" style="font-size:.78rem">${n.message}</div>
-            <div class="text-muted" style="font-size:.7rem">${n.created_at}</div>
-          </a>
-        `).join('');
+        htmlParts.push(items.map((n) => {
+          const isUnread = Number(n.is_read) === 0;
+          const isSlip = n.notif_type === 'slip_uploaded';
+          const iconCls = isSlip ? 'is-slip' : 'is-paid';
+          const iconBi = isSlip ? 'bi-receipt' : 'bi-check-circle-fill';
+          const relTime = escapeNotifHtml(n.time_relative || n.created_at);
+          const thaiTime = escapeNotifHtml(n.time_thai || n.created_at);
+          const targetHref = n.order_code ? `orders.php?code=${encodeURIComponent(n.order_code)}` : 'orders.php';
+          return `
+            <a href="${targetHref}"
+               class="notif-item ${isUnread ? 'is-unread' : ''}"
+               data-notif-id="${Number(n.id)}"
+               data-is-read="${isUnread ? '0' : '1'}">
+              <span class="notif-item-icon ${iconCls}" aria-hidden="true"><i class="bi ${iconBi}"></i></span>
+              <div class="notif-item-body">
+                <div class="notif-item-head">
+                  <span class="notif-item-title">${escapeNotifHtml(n.title)}</span>
+                  ${isUnread ? '<span class="notif-unread-dot" aria-label="ยังไม่ได้อ่าน"></span>' : ''}
+                </div>
+                <div class="notif-item-msg">${escapeNotifHtml(n.message)}</div>
+                <div class="notif-item-time" title="${thaiTime}">
+                  <i class="bi bi-clock me-1" aria-hidden="true"></i>${relTime}
+                </div>
+              </div>
+            </a>`;
+        }).join(''));
+        list.innerHTML = htmlParts.join('');
       }
 
-      if (!firstFetch && items.length > 0 && parseInt(items[0].id, 10) > lastSeenId && items[0].is_read == 0) {
+      const hasNewNotif = !firstFetch && items.length > 0 && parseInt(items[0].id, 10) > lastSeenId && Number(items[0].is_read) === 0;
+      const hasNewQueue = prevQueueCount >= 0 && queueCount > prevQueueCount;
+      if (hasNewNotif || hasNewQueue) {
+        ringBell();
         window.playAlertChime?.(880, 1174.66, 0.14, 0.4);
-        showToast(items[0]);
+        if (hasNewNotif) {
+          showToast(items[0]);
+        }
       }
+      prevQueueCount = queueCount;
       if (items.length > 0) {
         lastSeenId = Math.max(lastSeenId, parseInt(items[0].id, 10));
         sessionStorage.setItem(SEEN_KEY, String(lastSeenId));
@@ -165,14 +306,114 @@
     } catch (_) {}
   }
 
-  document.getElementById('markReadBtn')?.addEventListener('click', async (ev) => {
-    ev.stopPropagation();
-    await fetch('api_notifications.php', {
-      method: 'POST',
-      body: 'action=mark_read',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+  // Click on any individual notification item: mark as read immediately and navigate
+  list?.addEventListener('click', (ev) => {
+    const itemEl = ev.target.closest('.notif-item[data-notif-id]');
+    if (!itemEl) return;
+    const notifId = parseInt(itemEl.getAttribute('data-notif-id') || '0', 10);
+    const isRead = itemEl.getAttribute('data-is-read') === '1';
+    if (notifId > 0 && !isRead) {
+      markNotifsRead(notifId, true);
+    }
+  });
+
+  // Auto-mark viewed notifications as read when closing the dropdown
+  bellBtn?.closest('.dropdown')?.addEventListener('hidden.bs.dropdown', () => {
+    if (currentUnreadCount > 0) {
+      markNotifsRead(0, false);
+    }
+  });
+
+  // Live Order Search (Desktop & Collapsible Mobile Drawer)
+  function bindLiveOrderSearch(inputId, resultsId) {
+    const input = document.getElementById(inputId);
+    const box = document.getElementById(resultsId);
+    if (!input || !box) return;
+    let timer = null;
+    const statusTh = {
+      paid: { txt: 'ชำระแล้ว', cls: 'bg-success' },
+      pending: { txt: 'รอโอน', cls: 'bg-warning text-dark' },
+      late: { txt: 'โอนช้า', cls: 'bg-info text-dark' },
+      expired: { txt: 'หมดเวลา', cls: 'bg-secondary' },
+      cancelled: { txt: 'ยกเลิกแล้ว', cls: 'bg-danger bg-opacity-10 text-danger' },
+    };
+
+    const runSearch = async (q) => {
+      if (!q) {
+        box.classList.add('d-none');
+        box.innerHTML = '';
+        return;
+      }
+      try {
+        const res = await fetch('api_notifications.php?action=search&q=' + encodeURIComponent(q), { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const rows = data.results || [];
+        if (rows.length === 0) {
+          box.innerHTML = '<div class="small text-muted text-center py-3">ไม่พบออเดอร์ที่ตรงกับคำค้นหา</div>';
+        } else {
+          box.innerHTML = rows.map((r) => {
+            const st = statusTh[r.status] || { txt: r.status, cls: 'bg-secondary' };
+            return `
+              <a href="orders.php?code=${encodeURIComponent(r.code)}" class="topbar-search-item" role="option">
+                <div class="min-width-0">
+                  <div class="small fw-bold" style="color:var(--o1)">#${r.code} <span class="text-dark fw-semibold">${r.customer_name}</span></div>
+                  <div class="text-muted text-truncate" style="font-size:.74rem;max-width:190px">${r.items_text || '-'}</div>
+                </div>
+                <div class="text-end flex-shrink-0">
+                  <div class="small fw-bold">฿${r.pay_amount}</div>
+                  <span class="badge ${st.cls} rounded-pill" style="font-size:.66rem">${st.txt}</span>
+                </div>
+              </a>`;
+          }).join('');
+        }
+        box.classList.remove('d-none');
+      } catch (_) {}
+    };
+
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      const q = input.value.trim();
+      timer = setTimeout(() => runSearch(q), 200);
     });
-    fetchNotifs();
+    input.addEventListener('focus', () => {
+      if (input.value.trim() !== '' && box.innerHTML.trim() !== '') {
+        box.classList.remove('d-none');
+      }
+    });
+    document.addEventListener('click', (ev) => {
+      if (!input.contains(ev.target) && !box.contains(ev.target)) {
+        box.classList.add('d-none');
+      }
+    });
+  }
+
+  bindLiveOrderSearch('adminTopSearchInput', 'topSearchResults');
+  bindLiveOrderSearch('mobileTopSearchInput', 'mobileSearchResults');
+
+  const mobileSearchBtn = document.getElementById('mobileTopSearchBtn');
+  const mobileSearchDrawer = document.getElementById('mobileSearchDrawer');
+  const mobileSearchClose = document.getElementById('mobileTopSearchClose');
+  const mobileSearchInput = document.getElementById('mobileTopSearchInput');
+
+  mobileSearchBtn?.addEventListener('click', () => {
+    if (!mobileSearchDrawer) return;
+    const isHidden = mobileSearchDrawer.classList.toggle('d-none');
+    mobileSearchBtn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+    if (!isHidden) {
+      mobileSearchInput?.focus();
+    }
+  });
+  mobileSearchClose?.addEventListener('click', () => {
+    mobileSearchDrawer?.classList.add('d-none');
+    mobileSearchBtn?.setAttribute('aria-expanded', 'false');
+    mobileSearchBtn?.focus();
+  });
+
+  markReadBtn?.addEventListener('click', async (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    await markNotifsRead(0, false);
   });
 
   if (badge && list) {
@@ -189,19 +430,55 @@
     const weeklyCanvas = document.getElementById('weeklyChart');
     const monthlyCanvas = document.getElementById('monthlyChart');
 
+    const chartFont = { family: "'IBM Plex Sans Thai', -apple-system, sans-serif", size: 12 };
+    const formatBahtTick = (v) => '฿' + Number(v || 0).toLocaleString('th-TH');
+    const makeChartOptions = (sourceArr) => ({
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1c1715',
+          titleFont: { ...chartFont, weight: '700' },
+          bodyFont: chartFont,
+          padding: 10,
+          cornerRadius: 10,
+          callbacks: {
+            label: (ctx) => {
+              const rev = Number(ctx.parsed.y || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+              const cups = Number(sourceArr[ctx.dataIndex]?.cups || 0).toLocaleString('th-TH');
+              return [` ยอดขาย: ฿${rev}`, ` จำนวนที่ขายได้: ${cups} แก้ว`];
+            },
+          },
+        },
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: chartFont, color: '#6b5f5a' },
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: 'rgba(245, 213, 198, 0.45)' },
+          ticks: { font: chartFont, color: '#6b5f5a', callback: formatBahtTick },
+        },
+      },
+    });
+
     if (weeklyCanvas) {
       new Chart(weeklyCanvas, {
         type: 'bar',
         data: {
           labels: wData.map((x) => x.label),
           datasets: [{
-            label: 'ยอดขาย (บาท)',
+            label: 'ยอดขาย',
             data: wData.map((x) => x.value),
             backgroundColor: '#fc642d',
+            hoverBackgroundColor: '#cc3c0a',
             borderRadius: 8,
+            maxBarThickness: 36,
           }],
         },
-        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } },
+        options: makeChartOptions(wData),
       });
     }
 
@@ -211,15 +488,19 @@
         data: {
           labels: mData.map((x) => x.label),
           datasets: [{
-            label: 'ยอดขายรายเดือน (บาท)',
+            label: 'ยอดขายรายเดือน',
             data: mData.map((x) => x.value),
-            borderColor: '#fc642d',
-            backgroundColor: 'rgba(252,100,45,0.16)',
+            borderColor: '#cc3c0a',
+            backgroundColor: 'rgba(252, 100, 45, 0.14)',
+            pointBackgroundColor: '#fc642d',
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 2,
+            pointRadius: 4,
             fill: true,
             tension: 0.35,
           }],
         },
-        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } },
+        options: makeChartOptions(mData),
       });
     }
   }
@@ -248,8 +529,107 @@
       document.getElementById('slipOrderId').value = oid;
       f.style.display = status === 'paid' ? 'none' : 'flex';
     }
-    new bootstrap.Modal('#slipModal').show();
+    const slipModalEl = document.getElementById('slipModal');
+    if (slipModalEl && window.bootstrap?.Modal) {
+      window.bootstrap.Modal.getOrCreateInstance(slipModalEl).show();
+    }
   };
+
+  // Backoffice Orders Instant Period Tabs (today / week / month / all)
+  const boPeriodTabs = document.getElementById('boPeriodTabs');
+  if (boPeriodTabs) {
+    const boSummaryEl = document.getElementById('boPeriodSummaryText');
+    const boEmptyEl = document.getElementById('boPeriodEmptyState');
+    const boEmptyTitle = document.getElementById('boPeriodEmptyTitle');
+    const boGrid = document.getElementById('boOrdersGrid');
+    const labels = {
+      today: { name: 'วันนี้', empty: 'วันนี้ยังไม่มีรายการคำสั่งซื้อ' },
+      week: { name: 'สัปดาห์นี้', empty: 'สัปดาห์นี้ยังไม่มีรายการคำสั่งซื้อ' },
+      month: { name: 'เดือนนี้', empty: 'เดือนนี้ยังไม่มีรายการคำสั่งซื้อ' },
+      all: { name: 'ทั้งหมด', empty: 'ไม่พบรายการคำสั่งซื้อตามเงื่อนไขที่เลือก' },
+    };
+
+    const applyBoPeriod = (period) => {
+      const cards = document.querySelectorAll('#boOrdersGrid > [data-bo-order]');
+      let cnt = 0;
+      let paidSum = 0;
+      cards.forEach((card) => {
+        const show =
+          period === 'today' ? card.dataset.today === '1'
+          : period === 'week' ? card.dataset.week === '1'
+          : period === 'month' ? card.dataset.month === '1'
+          : true;
+        card.classList.toggle('d-none', !show);
+        if (show) {
+          cnt++;
+          if (card.dataset.paid === '1') {
+            paidSum += parseFloat(card.dataset.amount || '0') || 0;
+          }
+        }
+      });
+      const meta = labels[period] || labels.all;
+      if (boSummaryEl) {
+        const fmt = paidSum.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        boSummaryEl.innerHTML = `${meta.name}: ${cnt} ออเดอร์ · ยอดชำระแล้ว <b style="color:var(--o1)">฿${fmt}</b>`;
+      }
+      if (boEmptyEl) boEmptyEl.classList.toggle('d-none', cnt > 0);
+      if (boEmptyTitle) boEmptyTitle.textContent = meta.empty;
+      if (boGrid) boGrid.classList.toggle('d-none', cnt === 0);
+    };
+
+    boPeriodTabs.querySelectorAll('[data-bo-period]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        boPeriodTabs.querySelectorAll('[data-bo-period]').forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        applyBoPeriod(btn.dataset.boPeriod || 'all');
+      });
+    });
+  }
+
+  // Order Receipt Detail Modal (includes/modules/orders.php)
+  const odModalEl = document.getElementById('orderDetailModal');
+  if (odModalEl && window.bootstrap?.Modal) {
+    const odModal = window.bootstrap.Modal.getOrCreateInstance(odModalEl);
+    document.querySelectorAll('.order-receipt-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        try {
+          const d = JSON.parse(btn.dataset.receipt || '{}');
+          const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || '-'; };
+          setTxt('odCode', d.code);
+          setTxt('odDate', d.date);
+          setTxt('odStatus', `${d.payStatus || ''} · ${d.fulStatus || ''}`);
+          setTxt('odCustomer', d.customer);
+          setTxt('odPhone', d.phone);
+          setTxt('odPayAmt', '฿' + (d.payAmt || '0.00'));
+          const ul = document.getElementById('odItemsList');
+          if (ul) {
+            ul.innerHTML = '';
+            (d.items || []).forEach((line) => {
+              const li = document.createElement('li');
+              li.className = 'py-1 border-bottom d-flex align-items-center gap-2';
+              li.innerHTML = `<i class="bi bi-cup-hot-fill" style="color:var(--o1)" aria-hidden="true"></i><span></span>`;
+              li.querySelector('span').textContent = line;
+              ul.appendChild(li);
+            });
+          }
+          const noteBox = document.getElementById('odNoteBox');
+          if (noteBox) {
+            if (d.note) {
+              noteBox.textContent = 'หมายเหตุ: ' + d.note;
+              noteBox.classList.remove('d-none');
+            } else {
+              noteBox.classList.add('d-none');
+            }
+          }
+          odModal.show();
+        } catch (_) {}
+      });
+    });
+  }
 
   // Products Form & Quick Panel (includes/modules/products.php)
   window.setPrice = function(v) {

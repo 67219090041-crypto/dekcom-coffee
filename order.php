@@ -1,8 +1,9 @@
 <?php
 require __DIR__ . '/includes/auth.php';
 
-if (setting('shop_open', '1') !== '1') {
-    json_out(['error' => 'ขณะนี้ร้านปิดรับออเดอร์ชั่วคราว'], 403);
+$shopStatus = get_shop_status();
+if (!$shopStatus['is_open']) {
+    json_out(['error' => $shopStatus['closed_message']], 403);
 }
 
 $member = current_member();

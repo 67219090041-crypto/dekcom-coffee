@@ -1,55 +1,93 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T13:52:00+07:00",
+  "generatedAt": "2026-12-17T22:28:00+07:00",
   "title": "Design System: Dekcom Coffee (เด็กคอมคอฟฟี่)",
   "extensions": {
     "colorMeta": {
+      "brand-coral": {
+        "role": "primary",
+        "displayName": "Brand Coral",
+        "canonical": "#fc642d",
+        "tonalRamp": ["#4a1202", "#7c1f03", "#992804", "#cc3c0a", "#fc642d", "#fd9873", "#ffe6dc", "#fff5f0"]
+      },
       "brand-orange": {
         "role": "primary",
-        "displayName": "Roasted Orange",
-        "canonical": "#c2410c",
-        "tonalRamp": ["#431407", "#7c2d12", "#9a3412", "#c2410c", "#ea580c", "#fb923c", "#fed7aa", "#fff7ed"]
+        "displayName": "Coral Action",
+        "canonical": "#cc3c0a",
+        "tonalRamp": ["#4a1202", "#7c1f03", "#992804", "#cc3c0a", "#fc642d", "#fd9873", "#ffe6dc", "#fff5f0"]
       },
       "brand-orange-deep": {
         "role": "primary",
-        "displayName": "Espresso Orange",
-        "canonical": "#9a3412",
-        "tonalRamp": ["#431407", "#7c2d12", "#9a3412", "#c2410c", "#ea580c", "#fb923c", "#fed7aa", "#fff7ed"]
+        "displayName": "Deep Roasted Coral",
+        "canonical": "#992804",
+        "tonalRamp": ["#4a1202", "#7c1f03", "#992804", "#cc3c0a", "#fc642d", "#fd9873", "#ffe6dc", "#fff5f0"]
+      },
+      "brand-border": {
+        "role": "neutral",
+        "displayName": "Coral Hairline",
+        "canonical": "#f5d5c6",
+        "tonalRamp": ["#4a2a1d", "#734736", "#9c6752", "#c48d78", "#dfb4a2", "#f5d5c6", "#fae9e1", "#fff5f0"]
       },
       "canvas-neutral": {
         "role": "neutral",
-        "displayName": "Crisp Canvas",
-        "canonical": "#f8f9fa",
-        "tonalRamp": ["#1c1917", "#44403c", "#57534e", "#78716c", "#a8a29e", "#d6d3d1", "#e7e5e4", "#f8f9fa"]
+        "displayName": "Warm Blush Canvas",
+        "canonical": "#faf7f5",
+        "tonalRamp": ["#1c1715", "#4a413d", "#6b5f5a", "#8f827c", "#b8aca6", "#dcd2cd", "#f0e9e5", "#faf7f5"]
       },
       "surface-white": {
         "role": "neutral",
         "displayName": "Pure Surface",
         "canonical": "#ffffff",
-        "tonalRamp": ["#1c1917", "#44403c", "#78716c", "#a8a29e", "#d6d3d1", "#e7e5e4", "#f5f5f4", "#ffffff"]
+        "tonalRamp": ["#1c1715", "#4a413d", "#6b5f5a", "#8f827c", "#b8aca6", "#dcd2cd", "#f5f1ef", "#ffffff"]
+      },
+      "ink-primary": {
+        "role": "neutral",
+        "displayName": "Deep Espresso Ink",
+        "canonical": "#1c1715",
+        "tonalRamp": ["#1c1715", "#332c29", "#4a413d", "#6b5f5a", "#948882", "#c2b8b3", "#e6dfdc", "#faf7f5"]
       },
       "status-ready": {
         "role": "secondary",
         "displayName": "Success Leaf",
         "canonical": "#15803d",
-        "tonalRamp": ["#052e16", "#14532d", "#166534", "#15803d", "#16a34a", "#4ade80", "#bbf7d0", "#f0fdf4"]
+        "tonalRamp": ["#052e16", "#14532d", "#166534", "#15803d", "#22c55e", "#4ade80", "#bbf7d0", "#f0fdf4"]
+      },
+      "status-warning": {
+        "role": "secondary",
+        "displayName": "Roasted Amber",
+        "canonical": "#b45309",
+        "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fcd34d", "#fffbeb"]
+      },
+      "status-danger": {
+        "role": "secondary",
+        "displayName": "Alert Crimson",
+        "canonical": "#b91c1c",
+        "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#f87171", "#fca5a5", "#fef2f2"]
+      },
+      "thaiqr-navy": {
+        "role": "secondary",
+        "displayName": "Thai QR Navy",
+        "canonical": "#113566",
+        "tonalRamp": ["#081b36", "#0d284d", "#113566", "#1a4d8f", "#2563eb", "#60a5fa", "#bfdbfe", "#eff6ff"]
       }
     },
     "typographyMeta": {
-      "display": { "displayName": "Store Headline", "purpose": "Storefront top status headline." },
+      "display": { "displayName": "Store Headline", "purpose": "Deep espresso storefront hero headline." },
       "headline": { "displayName": "Section Headline", "purpose": "Category headings, backoffice page title, auth headings." },
       "title": { "displayName": "Card Title", "purpose": "Drink titles and POS queue ticket codes." },
       "body": { "displayName": "Body Copy", "purpose": "Descriptions, modal copy, and form content." },
       "label": { "displayName": "UI Label & Chip", "purpose": "Filter pills, sweetness options, and field labels." }
     },
     "shadows": [
-      { "name": "card-shadow", "value": "0 6px 22px rgba(234, 88, 12, 0.07)", "purpose": "Subtle warm elevation on menu and surface cards." },
-      { "name": "hover-shadow", "value": "0 12px 30px rgba(234, 88, 12, 0.15)", "purpose": "Lifted card hover shadow." },
-      { "name": "focus-ring", "value": "0 0 0 3.5px rgba(234, 88, 12, 0.26)", "purpose": "Keyboard focus and primary CTA hover ring." }
+      { "name": "shadow-xs", "value": "0 1px 3px rgba(28, 23, 21, 0.05)", "purpose": "Quiet rest state on utility bar and menu cards." },
+      { "name": "shadow-sm", "value": "0 4px 14px rgba(28, 23, 21, 0.05), 0 2px 6px rgba(252, 100, 45, 0.05)", "purpose": "Standard surface cards and backoffice panels." },
+      { "name": "shadow-md", "value": "0 10px 26px rgba(28, 23, 21, 0.07), 0 4px 12px rgba(252, 100, 45, 0.09)", "purpose": "Hero counter banner, order tray, and card hover elevation." },
+      { "name": "focus-ring", "value": "0 0 0 3px rgba(252, 100, 45, 0.32)", "purpose": "WCAG AA keyboard focus ring across interactive controls." }
     ],
     "motion": [
-      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Card hover, drawer reveal, and modal transitions." },
-      { "name": "loader-spin", "value": "0.8s linear infinite", "purpose": "Branded entry loader ring." }
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Card hover, drawer reveal, and modal transitions." },
+      { "name": "dur-fast", "value": "140ms", "purpose": "Button press, toggle, and focus state feedback." },
+      { "name": "dur-base", "value": "220ms", "purpose": "Card elevation, chip selection, and menu transitions." }
     ],
     "breakpoints": [
       { "name": "sm", "value": "576px" },
@@ -65,7 +103,7 @@
       "refersTo": "button-primary",
       "description": "Primary checkout, add-to-order, and save action.",
       "html": "<button type=\"button\" class=\"ds-btn-o\">สั่งซื้อและชำระผ่าน QR PromptPay</button>",
-      "css": ".ds-btn-o{background:#c2410c;color:#ffffff;border:1.5px solid #c2410c;border-radius:10px;font-weight:600;padding:9px 20px;cursor:pointer;transition:background-color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .18s ease;}.ds-btn-o:hover,.ds-btn-o:focus-visible{background:#9a3412;border-color:#7c2d12;box-shadow:0 0 0 3.5px rgba(234,88,12,.26),0 6px 16px rgba(234,88,12,.22);transform:translateY(-1px);outline:none;}.ds-btn-o:disabled{background:#e7e5e4;border-color:#d6d3d1;color:#57534e;cursor:not-allowed;transform:none;box-shadow:none;}"
+      "css": ".ds-btn-o{background:linear-gradient(180deg,#d6410d 0%,#c43808 100%);color:#ffffff;border:1.5px solid #c43808;border-radius:10px;font-weight:600;padding:9px 20px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 12px rgba(252,100,45,.22);transition:background-color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .18s ease;}.ds-btn-o:hover,.ds-btn-o:focus-visible{background:linear-gradient(180deg,#b83307 0%,#992804 100%);border-color:#7c1f03;box-shadow:0 0 0 3px rgba(252,100,45,.32),0 6px 16px rgba(252,100,45,.24);transform:translateY(-1px);outline:none;}.ds-btn-o:disabled{background:#e7e5e4;border-color:#d6d3d1;color:#57534e;cursor:not-allowed;transform:none;box-shadow:none;}"
     },
     {
       "name": "Outline Button",
@@ -73,22 +111,22 @@
       "refersTo": "button-outline",
       "description": "Secondary action such as QR download and tracking links.",
       "html": "<button type=\"button\" class=\"ds-btn-outline-o\">ตรวจสอบสถานะ</button>",
-      "css": ".ds-btn-outline-o{border:1.5px solid #c2410c;color:#c2410c;background:#ffffff;border-radius:10px;font-weight:600;padding:9px 20px;cursor:pointer;transition:background-color .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease;}.ds-btn-outline-o:hover,.ds-btn-outline-o:focus-visible{background:#fff7ed;color:#9a3412;border-color:#9a3412;box-shadow:0 0 0 3.5px rgba(234,88,12,.20);outline:none;}"
+      "css": ".ds-btn-outline-o{border:1.5px solid #cc3c0a;color:#cc3c0a;background:#ffffff;border-radius:10px;font-weight:600;padding:9px 20px;cursor:pointer;transition:background-color .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease;}.ds-btn-outline-o:hover,.ds-btn-outline-o:focus-visible{background:#fff5f0;color:#992804;border-color:#992804;box-shadow:0 0 0 3px rgba(252,100,45,.24);outline:none;}"
     },
     {
       "name": "Category & Sweetness Pill",
       "kind": "chip",
       "description": "Filter tabs and sweetness selector chips.",
       "html": "<div style=\"display:flex;gap:8px\"><button type=\"button\" class=\"ds-cat-pill active\">ทั้งหมด (13)</button><button type=\"button\" class=\"ds-cat-pill\">กาแฟ (4)</button></div>",
-      "css": ".ds-cat-pill{border:1.5px solid #fed7aa;background:#fff7ed;color:#9a3412;border-radius:10px;padding:6px 11px;font-size:.83rem;font-weight:600;cursor:pointer;transition:background-color .22s ease,color .22s ease,border-color .22s ease;}.ds-cat-pill:hover,.ds-cat-pill:focus-visible{border-color:#c2410c;background:#ffedd5;outline:none;}.ds-cat-pill.active{background:#c2410c;color:#ffffff;border-color:#9a3412;}"
+      "css": ".ds-cat-pill{border:1.5px solid #f5d5c6;background:#fff5f0;color:#992804;border-radius:10px;padding:7px 14px;min-height:38px;font-size:.84rem;font-weight:600;cursor:pointer;transition:background-color .22s ease,color .22s ease,border-color .22s ease;}.ds-cat-pill:hover,.ds-cat-pill:focus-visible{border-color:#fc642d;background:#ffe6dc;outline:none;}.ds-cat-pill.active{background:#cc3c0a;color:#ffffff;border-color:#992804;}"
     },
     {
       "name": "Text Input",
       "kind": "input",
       "refersTo": "input-field",
-      "description": "Customer checkout, search, and admin form input.",
+      "description": "Customer checkout, search, and admin form input (16px on mobile).",
       "html": "<input class=\"ds-input\" placeholder=\"ค้นหาเมนู เช่น ลาเต้, ชาเย็น...\">",
-      "css": ".ds-input{width:100%;background:#ffffff;color:#1c1917;border:1px solid #fed7aa;border-radius:10px;padding:10px 14px 9px;font-size:.95rem;line-height:1.65;outline:none;}.ds-input::placeholder{color:#57534e;opacity:1;}.ds-input:focus{border-color:#c2410c;box-shadow:0 0 0 3px rgba(234,88,12,.14);}"
+      "css": ".ds-input{width:100%;background:#ffffff;color:#1c1715;border:1px solid #f5d5c6;border-radius:10px;padding:10px 14px 9px;font-size:1rem;line-height:1.65;outline:none;}.ds-input::placeholder{color:#57534e;opacity:1;}.ds-input:focus{border-color:#fc642d;box-shadow:0 0 0 3px rgba(252,100,45,.24);}"
     },
     {
       "name": "Drink Menu Card",
@@ -96,26 +134,27 @@
       "refersTo": "card-surface",
       "description": "Interactive catalog card with fixed thumbnail box and 44px quick-add trigger.",
       "html": "<div class=\"ds-menu-card\"><div class=\"ds-thumb\"></div><div style=\"flex:1\"><div class=\"ds-title\">ลาเต้</div><div class=\"ds-desc\">กาแฟสดคั่วหอม ชงสดใหม่ทุกแก้ว</div><div class=\"ds-price\">฿25</div></div><button type=\"button\" class=\"ds-add-btn\" aria-label=\"เพิ่ม\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2\"/></svg></button></div>",
-      "css": ".ds-menu-card{background:#ffffff;border:1.5px solid #ffedd5;border-radius:16px;padding:18px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 6px 22px rgba(234,88,12,.07);}.ds-thumb{width:86px;height:86px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;flex-shrink:0;}.ds-title{font-weight:700;font-size:1.125rem;color:#1c1917;}.ds-desc{font-size:.875rem;color:#78716c;margin:2px 0 8px;}.ds-price{color:#c2410c;font-weight:700;font-size:1.25rem;}.ds-add-btn{width:44px;height:44px;border-radius:11px;background:#c2410c;color:#ffffff;border:1.5px solid #c2410c;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}.ds-add-btn:hover{background:#9a3412;}"
+      "css": ".ds-menu-card{background:#ffffff;border:1px solid rgba(245,213,198,.72);border-radius:16px;padding:16px 18px;display:flex;align-items:center;gap:16px;box-shadow:0 1px 3px rgba(28,23,21,.05);}.ds-thumb{width:86px;height:86px;border-radius:12px;background:#fff5f0;border:1px solid #f5d5c6;flex-shrink:0;}.ds-title{font-weight:700;font-size:1.125rem;color:#1c1715;}.ds-desc{font-size:.875rem;color:#6b5f5a;margin:2px 0 8px;}.ds-price{color:#cc3c0a;font-weight:700;font-size:1.25rem;font-variant-numeric:tabular-nums;}.ds-add-btn{width:44px;height:44px;border-radius:11px;background:#cc3c0a;color:#ffffff;border:1.5px solid #cc3c0a;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}.ds-add-btn:hover{background:#992804;}"
     },
     {
       "name": "POS Order Queue Card",
       "kind": "card",
       "description": "Backoffice kitchen ticket with order code, drink list, status pills, and 1-click brew action.",
-      "html": "<div class=\"ds-pos-card\"><div class=\"ds-pos-head\"><strong class=\"ds-pos-code\">#DC4829A</strong><span class=\"ds-pos-amt\">฿50.00</span></div><div class=\"ds-pos-items\">ลาเต้ (หวาน 50%) × 2</div><div class=\"ds-pos-foot\"><span class=\"ds-pos-pill\">2. กำลังชง</span><button type=\"button\" class=\"ds-pos-btn\">แจ้งพร้อมรับ!</button></div></div>",
-      "css": ".ds-pos-card{background:#ffffff;border:1px solid #fed7aa;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 14px rgba(194,65,12,.05);}.ds-pos-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid rgba(254,215,170,.65);}.ds-pos-code{color:#c2410c;font-size:1.12rem;}.ds-pos-amt{color:#c2410c;font-weight:700;}.ds-pos-items{font-size:.9rem;color:#1c1917;}.ds-pos-foot{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px dashed #fed7aa;}.ds-pos-pill{background:#fef3c7;color:#1c1917;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:600;}.ds-pos-btn{background:#15803d;color:#ffffff;border:none;border-radius:999px;padding:5px 14px;font-size:.82rem;font-weight:600;cursor:pointer;}"
+      "html": "<div class=\"ds-pos-card\"><div class=\"ds-pos-head\"><strong class=\"ds-pos-code\">#DC4829A</strong><span class=\"ds-pos-amt\">฿50.00</span></div><div class=\"ds-pos-items\">ลาเต้ (หวาน 50%) × 2</div><div class=\"ds-pos-foot\"><span class=\"ds-pos-pill\">กำลังชง</span><button type=\"button\" class=\"ds-pos-btn\">แจ้งพร้อมรับ!</button></div></div>",
+      "css": ".ds-pos-card{background:#ffffff;border:1px solid #f5d5c6;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 14px rgba(28,23,21,.05);}.ds-pos-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid rgba(245,213,198,.72);}.ds-pos-code{color:#cc3c0a;font-size:1.15rem;font-variant-numeric:tabular-nums;}.ds-pos-amt{color:#cc3c0a;font-weight:700;font-variant-numeric:tabular-nums;}.ds-pos-items{font-size:.9rem;color:#1c1715;}.ds-pos-foot{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px dashed #f5d5c6;}.ds-pos-pill{background:#fffbeb;color:#b45309;border:1px solid #fcd34d;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:600;}.ds-pos-btn{background:#15803d;color:#ffffff;border:none;border-radius:999px;padding:6px 14px;font-size:.82rem;font-weight:600;cursor:pointer;}"
     }
   ],
   "narrative": {
     "northStar": "The Fast Campus Counter",
-    "overview": "Dekcom Coffee is an orange-and-white Thai campus drink-ordering web application paired with a Café POS and kitchen-queue backoffice. The storefront prioritizes speed during short class breaks: compact store status, sticky category filtering, immediate 2-column menu scanning beside a persistent desktop order tray (converting to a sticky bottom bar and slide-up sheet on mobile), and instant PromptPay QR checkout.",
+    "overview": "Dekcom Coffee is an orange-and-white Thai campus drink-ordering web application paired with a Café POS and kitchen-queue backoffice. The storefront prioritizes speed during short class breaks: deep espresso counter hero, sticky category filtering, immediate 2-column menu scanning beside a persistent coral-header desktop order tray (converting to a sticky bottom bar and slide-up sheet on mobile), and instant PromptPay QR checkout.",
     "keyCharacteristics": [
-      "Pure white cards over a neutral off-white canvas (#f8f9fa) paired with high-contrast roasted orange (#c2410c / #9a3412) for primary actions and brand chrome.",
+      "Pure white cards over a warm blush-neutral canvas (#faf7f5) paired with #FC642D coral-orange brand identity and AA-safe coral shades (#cc3c0a / #992804) for primary actions and text-bearing brand chrome.",
       "Thai-safe IBM Plex Sans Thai typography with generous vertical line-heights (1.44–1.66) so Thai tone marks never clip, plus tabular-nums alignment on prices, counts, and #DCxxxx order codes.",
-      "Lightweight 240x240 WebP/JPEG product photography and 128x128 WebP/JPEG brand logos with explicit dimensions and a fast non-blocking entry loader."
+      "Official bank-grade Thai QR Payment · PromptPay card (#113566 navy header, #00a6e6 cyan bar, #003d6b PromptPay badge, 4-corner viewfinder brackets) paired with a single-viewport 2-column desktop checkout layout on pay.php.",
+      "Lightweight 240x240 WebP/JPEG product photography and 128x128 WebP/JPEG brand logos with explicit dimensions and a session-once entry loader."
     ],
     "rules": [
-      { "name": "The Contrast-Safe Orange Rule", "body": "Never place bright decorative orange (#ea580c) behind white text or on white text labels; always use Roasted Orange (#c2410c) or Espresso Orange (#9a3412) so all interactive controls meet WCAG AA (>= 4.5:1).", "section": "colors" },
+      { "name": "The Contrast-Safe Coral Rule", "body": "Keep raw #fc642d for brand gradients, focus rings, charts, and non-text UI accents (>= 3:1), and pair white text or light-surface text labels with same-hue #cc3c0a (4.98:1) or #992804 (7.90:1) so all interactive controls meet WCAG AA (>= 4.5:1).", "section": "colors" },
       { "name": "The Thai Vowel Clearance Rule", "body": "Headings carry line-height >= 1.35 with 1px vertical padding, and truncated single-line text carries line-height: 1.62 so Thai upper vowels and tone marks never clip.", "section": "typography" }
     ],
     "dos": [

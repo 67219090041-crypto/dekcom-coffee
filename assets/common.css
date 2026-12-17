@@ -1,38 +1,6 @@
-:root {
-  /* #FC642D Coral-Orange Harmonized Palette (16° hue family):
-     --o-brand = signature #FC642D coral-orange (borders, accents, charts, rings, navbar glow)
-     --o1      = AA-compliant coral-orange text & button anchor (4.98:1 on white)
-     --o-dark  = deep coral-espresso hover/pressed & micro-text on tints (7.90:1 on white)
-     --thaiqr-navy = #113566 official Thai QR Payment header navy
-     --thaiqr-cyan = #00a6e6 official PromptPay cyan accent */
-  --o-brand: #fc642d;
-  --o1: #cc3c0a;
-  --o2: #fc642d;
-  --o-bright: #fc642d;
-  --o-dark: #992804;
-  --o-soft: #fff5f0;
-  --o-pastel: #ffe6dc;
-  --o-border: #fdcbb8;
-  --bg-page: #faf8f7;
-  --surface: #ffffff;
-  --ink: #1f1a18;
-  --ink-2: #4a413d;
-  --muted: #756a65;
-  --line: #fdcbb8;
-  --thaiqr-navy: #113566;
-  --thaiqr-blue: #003d6b;
-  --thaiqr-cyan: #00a6e6;
-  --card-shadow: 0 6px 22px rgba(252, 100, 45, 0.08);
-  --hover-shadow: 0 12px 30px rgba(252, 100, 45, 0.16);
-  --sidebar-w: 272px;
-  --font-sans: 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-md: 1.125rem;
-  --text-lg: 1.25rem;
-  --text-xl: clamp(1.35rem, 2.2vw, 1.55rem);
-  --text-2xl: clamp(1.65rem, 2.8vw, 2.2rem);
+/* Shared Base Styles (loads after assets/tokens.css) */
+html.dc-loader-skip #pageLoader {
+  display: none !important;
 }
 
 * {
@@ -41,7 +9,7 @@
 
 ::selection {
   background: #ffe0d4;
-  color: #7c1f03;
+  color: var(--color-primary-deep);
 }
 
 html {
@@ -53,6 +21,62 @@ html {
 
 a {
   text-underline-offset: 0.2em;
+}
+
+a,
+button,
+input,
+select,
+textarea,
+label,
+summary,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+.form-check-input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2.5px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+a,
+button,
+input,
+select,
+textarea,
+[tabindex] {
+  scroll-margin-top: 96px;
+}
+
+/* Accessible Skip-to-Main Link (Shared by Storefront & Backoffice) */
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 16px;
+  z-index: 3005;
+  background: var(--surface);
+  color: var(--o-dark);
+  border: 2px solid var(--o-dark);
+  border-radius: var(--radius-md);
+  padding: 10px 16px;
+  min-height: var(--touch-min);
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-160%);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 3px solid #fde68a;
+  outline-offset: 2px;
 }
 
 ::-webkit-scrollbar {
@@ -87,9 +111,34 @@ body {
   background: var(--bg-page);
   color: var(--ink);
   min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   font-size: var(--text-base);
   line-height: 1.66;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* WCAG AA Semantic Status Harmonization (preserves Bootstrap bg-opacity-* utilities) */
+:root {
+  --bs-success: #15803d;
+  --bs-success-rgb: 21, 128, 61;
+}
+
+.text-success {
+  color: var(--color-success) !important;
+}
+
+.btn-success {
+  --bs-btn-bg: var(--color-success);
+  --bs-btn-border-color: var(--color-success);
+  --bs-btn-hover-bg: var(--color-success-hover);
+  --bs-btn-hover-border-color: var(--color-success-hover);
+  --bs-btn-active-bg: var(--color-success-hover);
+  --bs-btn-active-border-color: var(--color-success-hover);
+}
+
+.text-muted {
+  color: var(--color-ink-muted) !important;
 }
 
 /* Thai-safe typography & role hierarchy for IBM Plex Sans Thai */
@@ -143,8 +192,15 @@ small {
 }
 
 .btn {
-  line-height: 1.5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.35;
   transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.2s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn.w-100 {
+  display: flex;
 }
 
 .btn:focus-visible {
@@ -201,27 +257,27 @@ small {
 }
 
 .password-field-wrap .form-control {
-  padding-right: 46px;
+  padding-right: 48px;
 }
 
 .password-toggle-btn {
   position: absolute;
-  right: 6px;
+  right: 2px;
   top: 50%;
   transform: translateY(-50%);
-  width: 34px;
-  height: 34px;
+  width: var(--touch-min);
+  height: var(--touch-min);
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.05rem;
+  font-size: 1.1rem;
   cursor: pointer;
-  transition: color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
 .password-toggle-btn:hover {
@@ -255,6 +311,61 @@ small {
   background-position: right 0.75rem center;
 }
 
+/* Mobile-First Ergonomics: 16px inputs prevent iOS Safari auto-zoom & ensure 44px touch targets */
+@media (max-width: 767.98px) {
+  .form-control,
+  .form-select,
+  .form-control-sm,
+  .form-select-sm {
+    font-size: 1rem;
+    min-height: var(--touch-min);
+  }
+}
+
+/* Inline Field Helper & Validation Feedback */
+.field-help {
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+.invalid-feedback {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--color-danger);
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-color: var(--color-danger);
+}
+
+/* Reusable 44px Touch Target Utility */
+.btn-touch {
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-copy-pill {
+  min-height: 36px;
+  padding: 6px 12px !important;
+  font-size: 0.82rem !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+@media (max-width: 767.98px) {
+  .btn-copy-pill {
+    min-height: var(--touch-min);
+    padding: 8px 14px !important;
+  }
+}
+
 .form-control:focus,
 .form-select:focus {
   border-color: var(--o-brand);
@@ -268,36 +379,61 @@ input::placeholder {
 }
 
 .btn-o {
+  position: relative;
+  overflow: hidden;
   background-color: var(--o1);
-  background-image: linear-gradient(180deg, #d6410d 0%, #c43808 100%);
+  background-image: none;
   color: #ffffff;
-  border: 1.5px solid #c43808;
+  border: 1.5px solid var(--o1);
   border-radius: 10px;
   font-weight: 600;
   padding: 9px 20px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 12px rgba(252, 100, 45, 0.22);
-  transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.18s ease;
+  box-shadow: var(--shadow-xs);
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+
+.btn-o.btn-sm {
+  padding: 6px 14px;
+  font-size: 0.875rem;
+}
+
+.btn-o::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -110%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.22) 50%, transparent 100%);
+  transform: skewX(-18deg);
+  transition: left 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.btn-o:hover:not(:disabled)::after {
+  left: 140%;
 }
 
 .btn-o:hover,
 .btn-o:focus-visible {
   background-color: var(--o-dark);
-  background-image: linear-gradient(180deg, #b83307 0%, #992804 100%);
-  border-color: #7c1f03;
+  background-image: none;
+  border-color: var(--o-dark);
   color: #ffffff;
-  box-shadow: 0 0 0 3.5px rgba(252, 100, 45, 0.28), 0 6px 16px rgba(252, 100, 45, 0.24);
-  transform: translateY(-1px);
+  box-shadow: var(--focus-ring);
+  transform: none;
 }
 
 .btn-o:active {
-  transform: translateY(0) scale(0.97);
+  transform: scale(0.985);
 }
 
 .btn-o:disabled,
 .btn-o.disabled {
-  background: #e7e5e4;
-  border-color: #d6d3d1;
-  color: #57534e;
+  background: #e5e0dd;
+  background-image: none;
+  border: 1.5px dashed #c7beb9;
+  color: #4a413d;
   opacity: 1;
   box-shadow: none;
   transform: none;
