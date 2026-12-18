@@ -73,7 +73,7 @@ $isAdminLogin = $portal === 'admin';
 
     <form method="post">
       <div class="mb-3">
-        <label for="portalUsername" class="form-label small fw-semibold">รหัสผู้ใช้งาน (<?= $isAdminLogin ? 'Admin Username' : 'iduser พนักงาน' ?>)</label>
+        <label for="portalUsername" class="form-label small fw-semibold">ชื่อผู้ใช้งาน (<?= $isAdminLogin ? 'Admin' : 'พนักงาน' ?>)</label>
         <input id="portalUsername" name="u" autocomplete="username" class="form-control" placeholder="<?= $isAdminLogin ? 'เช่น admin' : 'เช่น staff01' ?>" required autofocus>
       </div>
       <div class="mb-4">

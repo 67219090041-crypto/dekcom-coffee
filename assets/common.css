@@ -242,6 +242,9 @@ small {
 .form-select {
   padding: 10px 2.4rem 9px 14px;
   background-position: right 0.8rem center;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
 }
 
 .input-group > .input-group-text:first-child {
@@ -628,6 +631,7 @@ input::placeholder {
   background-color: #2a231f;
   border-color: #382f2a;
   color: #f5f0ec;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23d6ccc5' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
 }
 
 [data-theme="dark"] .form-control::placeholder {

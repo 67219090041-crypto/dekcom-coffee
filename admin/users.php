@@ -165,11 +165,11 @@ admin_header('จัดการพนักงาน & สมาชิก', 'us
             <input id="newStaffName" name="full_name" class="form-control" placeholder="เช่น น้องบีม บาริสต้า" required>
           </div>
           <div class="row g-2 mb-2">
-            <div class="col-6">
+            <div class="col-12">
               <label for="newStaffPhone" class="form-label small fw-semibold">เบอร์โทร</label>
               <input id="newStaffPhone" name="phone" type="tel" data-digits-only="1" inputmode="numeric" pattern="[0-9]{9,10}" maxlength="10" class="form-control" placeholder="เช่น 0812345678">
             </div>
-            <div class="col-6">
+            <div class="col-12">
               <label class="form-label small fw-semibold" id="lblNewRole">ระดับบัญชี</label>
               <div class="create-role-dd" id="createRoleDd">
                 <input type="hidden" name="role" id="newRoleSel" value="staff">

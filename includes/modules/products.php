@@ -268,7 +268,7 @@ admin_header($act === 'add' ? 'เพิ่มสินค้า' : ($act === 'e
               <span class="form-label small fw-semibold d-block">รูปสินค้า</span>
               <label class="upload-dropzone d-block" for="imgFile" id="dropZone">
                 <input type="file" name="image" id="imgFile" accept="image/jpeg,image/png,image/webp" class="d-none">
-                <div class="mx-auto mb-2 d-inline-flex align-items-center justify-content-center rounded-4" style="width:58px;height:72px;border:2px dashed var(--o-brand);background:#fff;color:var(--o1);font-size:1.8rem;font-weight:700">+</div>
+                <div class="upload-plus-box mx-auto mb-2">+</div>
                 <div class="fw-semibold">ลากรูปมาวาง หรือ <span style="color:var(--o1);text-decoration:underline">เลือกไฟล์รูปเครื่องดื่ม</span></div>
                 <div class="small text-muted">รองรับ JPG, PNG, WEBP ขนาดไม่เกิน 5 MB</div>
                 <div id="fileChosenText" class="small fw-semibold text-success mt-1"></div>
@@ -369,7 +369,7 @@ admin_header($act === 'add' ? 'เพิ่มสินค้า' : ($act === 'e
                 $isSel = $selectedProd && (int)$selectedProd['id'] === (int)$p['id'];
                 $hasImg = !empty($p['image']) && file_exists(PROJECT_ROOT . '/' . $p['image']);
               ?>
-                <tr class="<?= $isSel ? 'table-warning bg-opacity-25' : '' ?>" style="cursor:pointer"
+                <tr class="<?= $isSel ? 'prod-row-selected' : '' ?>" style="cursor:pointer"
                   onclick="location.href='products.php?sel=<?= (int)$p['id'] ?><?= $catFilter !== 'all' ? '&cat=' . urlencode($catFilter) : '' ?>'">
                   <td style="width:52px">
                     <?php if ($hasImg): ?>

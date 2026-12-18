@@ -437,8 +437,8 @@ body.login-page {
 
 .page-title-heading {
   font-weight: 700;
-  font-size: clamp(1.04rem, 1.8vw, 1.25rem);
-  line-height: 1.5;
+  font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+  line-height: 1.4;
   color: #ffffff;
   margin: 0;
   min-width: 0;
@@ -451,7 +451,8 @@ body.login-page {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+  height: 36px;
+  padding: 0 12px;
   border-radius: 9999px;
   font-size: 0.78rem;
   font-weight: 600;
@@ -498,11 +499,11 @@ body.login-page {
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: 12px;
   height: 44px;
-  padding: 0 14px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 245px;
+  width: 210px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
@@ -1003,6 +1004,29 @@ body.login-page {
   margin-bottom: 0;
 }
 
+.dash-stock-scroll .stock-ctrl-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.dash-stock-scroll .stock-ctrl-btn {
+  padding: 0 9px !important;
+  font-size: 0.78rem !important;
+  white-space: nowrap;
+}
+
+.dash-stock-scroll .stock-ctrl-input {
+  width: 52px !important;
+  min-width: 52px;
+  padding: 0 4px !important;
+}
+
+.dash-stock-scroll .stock-prod-name {
+  white-space: nowrap;
+}
+
 .dash-stock-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -1233,8 +1257,8 @@ body.login-page {
   position: relative;
   display: flex;
   align-items: center;
-  min-width: 270px;
-  max-width: 320px;
+  min-width: 230px;
+  max-width: 300px;
   height: 44px;
 }
 
@@ -1331,7 +1355,7 @@ body.login-page {
   gap: 14px;
 }
 
-@media (max-width: 1199.98px) {
+@media (max-width: 991.98px) {
   .pos-order-grid {
     grid-template-columns: 1fr;
   }
@@ -1411,6 +1435,40 @@ body.login-page {
 .upload-dropzone:hover {
   border-color: var(--o-brand);
   background: var(--o-pastel);
+}
+
+.upload-plus-box {
+  width: 58px;
+  height: 72px;
+  border: 2px dashed var(--o-brand);
+  background: #ffffff;
+  color: var(--o1);
+  font-size: 1.8rem;
+  font-weight: 700;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.prod-row-selected > td {
+  background-color: var(--o-soft) !important;
+}
+
+[data-theme="dark"] .upload-plus-box {
+  background: #1e1916;
+  border-color: var(--o-brand);
+  color: #fb923c;
+}
+
+[data-theme="dark"] .prod-row-selected > td {
+  background-color: rgba(234, 88, 12, 0.16) !important;
+}
+
+[data-theme="dark"] .bo-mobile-card {
+  background: #2a231f;
+  border-color: #382f2a;
+  color: #f5f0ec;
 }
 
 .sweet-chip {
@@ -2093,7 +2151,7 @@ body.login-page {
   top: calc(100% + 6px);
   left: 0;
   right: 0;
-  z-index: 1060;
+  z-index: 1080;
   background: #ffffff;
   border: 1px solid #e5e0db;
   border-radius: 14px;

@@ -117,11 +117,20 @@
   const toastContainer = document.getElementById('toastContainer');
   const markReadBtn = document.getElementById('markReadBtn');
 
+  function syncMarkReadBtn() {
+    if (!markReadBtn) return;
+    const hasUnread = currentUnreadCount > 0;
+    markReadBtn.disabled = !hasUnread;
+    markReadBtn.textContent = hasUnread ? 'อ่านทั้งหมด' : 'อ่านครบแล้ว';
+    markReadBtn.style.opacity = hasUnread ? '1' : '0.5';
+  }
+
   function updateBellBadge(count) {
     if (!badge) return;
     const safe = Math.max(0, Number(count) || 0);
     badge.textContent = safe;
     badge.classList.toggle('d-none', safe === 0);
+    syncMarkReadBtn();
   }
 
   function escapeNotifHtml(str) {

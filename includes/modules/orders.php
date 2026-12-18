@@ -108,8 +108,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $where = [];
   $params = [];
   if ($codeSearch !== '') {
-      $where[] = "(o.code LIKE ? OR o.customer_name LIKE ? OR o.customer_phone LIKE ?)";
-      $params = ["%{$codeSearch}%", "%{$codeSearch}%", "%{$codeSearch}%"];
+      $where[] = "(o.code LIKE ? OR o.customer_name LIKE ? OR o.customer_phone LIKE ? OR u.username LIKE ?)";
+      $params = ["%{$codeSearch}%", "%{$codeSearch}%", "%{$codeSearch}%", "%{$codeSearch}%"];
   }
   if ($filter === 'verify') {
       $where[] = "(o.status IN ('pending','late'))";

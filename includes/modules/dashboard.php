@@ -245,20 +245,20 @@ admin_header(is_admin() ? 'แดชบอร์ดผู้ดูแลระ�
                       <span class="prod-fallback-thumb" style="width:36px;height:36px" aria-hidden="true"><i class="bi bi-cup-hot-fill"></i></span>
                     <?php endif; ?>
                     <div>
-                      <div class="fw-semibold lh-sm"><?= h($p['name']) ?></div>
+                      <div class="fw-semibold lh-sm stock-prod-name"><?= h($p['name']) ?></div>
                       <div class="text-muted" style="font-size:.75rem"><?= h($p['category']) ?></div>
                     </div>
                   </div>
                 </td>
-                <td class="fw-semibold" style="color:var(--o1)">฿<?= baht_int($p['price']) ?></td>
-                <td>
+                <td class="fw-semibold text-nowrap" style="color:var(--o1)">฿<?= baht_int($p['price']) ?></td>
+                <td class="text-nowrap">
                   <span class="badge rounded-pill bg-<?= (int)$p['stock'] <= 0 ? 'danger' : ($isLow ? 'warning text-dark' : 'success bg-opacity-10 text-success') ?>">
                     <?= (int)$p['stock'] ?> แก้ว
                   </span>
                 </td>
                 <td>
                   <?php if (has_perm('stock')): ?>
-                    <div class="d-flex flex-wrap align-items-center gap-1">
+                    <div class="stock-ctrl-row">
                       <form method="post" class="d-inline-flex align-items-center gap-1">
                         <input type="hidden" name="restock_id" value="<?= (int)$p['id'] ?>">
                         <button name="add_qty" value="10" class="btn btn-sm btn-outline-success rounded-pill stock-ctrl-btn" aria-label="เติมสต๊อก <?= h($p['name']) ?> เพิ่ม 10 แก้ว">+10</button>

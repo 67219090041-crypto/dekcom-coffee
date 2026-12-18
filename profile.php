@@ -465,12 +465,12 @@ site_header('ข้อมูลบัญชีสมาชิก', 'profile');
                   <label for="profFullName" class="form-label small fw-semibold">ชื่อที่ใช้แสดง</label>
                   <input id="profFullName" name="full_name" autocomplete="name" class="form-control" value="<?= h($formFullName) ?>">
                 </div>
-                <div class="col-md-6">
+                <div class="col-12">
                   <label for="profPhone" class="form-label small fw-semibold">เบอร์โทรศัพท์</label>
                   <input id="profPhone" name="phone" type="tel" autocomplete="tel" data-digits-only="1" inputmode="numeric" pattern="[0-9]{9,10}" maxlength="10" class="form-control <?= $errField === 'phone' ? 'is-invalid' : '' ?>" placeholder="เช่น 0812345678" value="<?= h($formPhone) ?>" <?= $errField === 'phone' ? 'aria-invalid="true" aria-describedby="profPhoneErr"' : '' ?>>
                   <?php if ($errField === 'phone'): ?><div id="profPhoneErr" class="invalid-feedback d-block"><?= h($err) ?></div><?php endif; ?>
                 </div>
-                <div class="col-md-6">
+                <div class="col-12">
                   <label for="profEmail" class="form-label small fw-semibold">อีเมล</label>
                   <input id="profEmail" name="email" type="email" autocomplete="email" pattern="^[^\s@]+@[^\s@]+\.[^\s@]{2,}$" class="form-control <?= $errField === 'email' ? 'is-invalid' : '' ?>" placeholder="name@example.com" value="<?= h($formEmail) ?>" <?= $errField === 'email' ? 'aria-invalid="true" aria-describedby="profEmailErr"' : '' ?>>
                   <?php if ($errField === 'email'): ?><div id="profEmailErr" class="invalid-feedback d-block"><?= h($err) ?></div><?php endif; ?>

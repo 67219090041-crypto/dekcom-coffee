@@ -279,7 +279,7 @@ admin_header(is_admin() ? 'ตั้งค่าระบบร้านค้�
       <div class="mb-3">
         <label for="setMyNewPass" class="form-label small fw-semibold">เปลี่ยนรหัสผ่านใหม่ (เว้นว่างไว้หากไม่ต้องการเปลี่ยน)</label>
         <div class="password-field-wrap">
-          <input id="setMyNewPass" name="my_new_password" type="password" autocomplete="new-password" minlength="8" class="form-control" placeholder="กรอกรหัสผ่านใหม่อย่างน้อย 8 ตัวอักษร">
+          <input id="setMyNewPass" name="my_new_password" type="password" autocomplete="new-password" minlength="8" class="form-control" placeholder="รหัสผ่านใหม่ (8 ตัวขึ้นไป)">
           <button type="button" class="password-toggle-btn" data-toggle-password="setMyNewPass" aria-label="แสดงรหัสผ่านใหม่" aria-pressed="false">
             <i class="bi bi-eye" aria-hidden="true"></i>
           </button>
