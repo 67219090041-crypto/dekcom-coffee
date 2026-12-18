@@ -120,3 +120,78 @@
   --card-shadow: var(--shadow-sm);
   --hover-shadow: var(--shadow-md);
 }
+
+/* ==========================================================================
+   Warm Espresso Dark Theme ([data-theme="dark"])
+   No pure #000000 — warm roasted coffee surfaces with high-contrast coral
+   ========================================================================== */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* 1. Brand & Primary Action Palette (Brightened for dark canvas legibility) */
+  --color-brand: #f97316;
+  --color-primary: #ea580c;
+  --color-primary-hover: #fb923c;
+  --color-primary-deep: #fdba74;
+  --color-primary-soft: #2a231f;
+  --color-primary-subtle: rgba(234, 88, 12, 0.2);
+  --color-primary-border: #382f2a;
+
+  /* 2. Warm Espresso Surfaces & Ivory Ink */
+  --color-canvas: #120e0c;
+  --color-surface: #1e1916;
+  --color-surface-raised: #2a231f;
+  --surface-corner-shader: radial-gradient(circle at 100% 0%, rgba(249, 115, 22, 0.16) 0%, rgba(234, 88, 12, 0.06) 38%, rgba(30, 25, 22, 0) 68%);
+  --color-ink: #f5f0ec;
+  --color-ink-secondary: #d6ccc5;
+  --color-ink-muted: #a89f99;
+  --color-border-subtle: #382f2a;
+
+  /* 3. Semantic Status Colors (Dark Tints) */
+  --color-success: #22c55e;
+  --color-success-hover: #16a34a;
+  --color-success-soft: rgba(22, 163, 74, 0.16);
+  --color-success-border: rgba(74, 222, 128, 0.32);
+
+  --color-warning: #f59e0b;
+  --color-warning-soft: rgba(217, 119, 6, 0.18);
+  --color-warning-border: rgba(251, 191, 36, 0.34);
+
+  --color-danger: #ef4444;
+  --color-danger-hover: #dc2626;
+  --color-danger-soft: rgba(220, 38, 38, 0.18);
+  --color-danger-border: rgba(248, 113, 113, 0.34);
+
+  --color-info: #38bdf8;
+  --color-info-soft: rgba(14, 165, 233, 0.16);
+  --color-info-border: rgba(56, 189, 248, 0.32);
+
+  /* 4. Dark Elevation & Focus Rings */
+  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.38);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.56);
+  --focus-ring: 0 0 0 3px rgba(249, 115, 22, 0.32);
+
+  /* 5. Bootstrap 5 Native CSS Variable Alignment */
+  --bs-body-bg: #120e0c;
+  --bs-body-color: #f5f0ec;
+  --bs-emphasis-color: #f5f0ec;
+  --bs-secondary-color: #a89f99;
+  --bs-tertiary-bg: #2a231f;
+  --bs-border-color: #382f2a;
+  --bs-border-color-translucent: rgba(255, 255, 255, 0.1);
+  --bs-card-bg: #1e1916;
+  --bs-modal-bg: #1e1916;
+  --bs-dropdown-bg: #1e1916;
+  --bs-dropdown-color: #f5f0ec;
+  --bs-dropdown-border-color: #382f2a;
+  --bs-dropdown-link-color: #f5f0ec;
+  --bs-dropdown-link-hover-bg: #2a231f;
+  --bs-dropdown-link-hover-color: #ffffff;
+  --bs-table-bg: transparent;
+  --bs-table-color: #f5f0ec;
+  --bs-table-border-color: #382f2a;
+  --bs-table-striped-bg: rgba(255, 255, 255, 0.02);
+  --bs-table-hover-bg: #2a231f;
+}

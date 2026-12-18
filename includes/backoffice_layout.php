@@ -38,6 +38,7 @@ function admin_header(string $title, string $active = 'dashboard'): void
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script>(function(){try{if(localStorage.getItem('dekcom_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(_){}})();</script>
   <title><?= h($title) ?> | <?= h($portalTitleSuffix) ?></title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -172,6 +173,10 @@ function admin_header(string $title, string $active = 'dashboard'): void
             <i class="bi bi-search" aria-hidden="true"></i>
           </button>
         <?php endif; ?>
+
+        <button type="button" class="topbar-icon-btn theme-toggle-btn" data-theme-toggle="1" aria-label="สลับโหมดมืด/สว่าง" title="สลับโหมดมืด/สว่าง">
+          <i class="bi bi-moon-stars" data-theme-icon="1" aria-hidden="true"></i>
+        </button>
 
         <div class="dropdown">
           <button type="button" class="notif-btn" id="notifBellBtn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="การแจ้งเตือนระบบ" title="การแจ้งเตือนระบบ">

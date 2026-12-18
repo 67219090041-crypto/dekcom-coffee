@@ -125,10 +125,10 @@ site_header('ติดตามสถานะคำสั่งซื้อ', '
             <a href="track.php?c=<?= urlencode($pw['code']) ?>"
                class="order-track-chip <?= $isCur ? 'active' : '' ?> <?= $isReadyChip ? 'chip-ready' : '' ?>">
               <?php if ($isReadyChip): ?>
-                <span class="ready-dot-pulse"></span>
-                <i class="bi bi-bell-fill"></i>
+                <span class="ready-dot-pulse" aria-hidden="true"></span>
+                <i class="bi bi-bell-fill" aria-hidden="true"></i>
               <?php else: ?>
-                <i class="bi bi-cup-hot-fill"></i>
+                <i class="bi bi-cup-hot-fill" aria-hidden="true"></i>
               <?php endif; ?>
               <span>#<?= h($pw['code']) ?></span>
               <small><?= $isReadyChip ? 'พร้อมรับ!' : ($pw['fulfillment_status'] === 'preparing' ? 'กำลังชง' : 'รอคิว') ?></small>

@@ -104,6 +104,9 @@ site_header('สั่งเครื่องดื่มออนไลน์'
           <i class="bi bi-search" style="color:var(--o1)" aria-hidden="true"></i>
           <label for="searchInput" class="visually-hidden">ค้นหาชื่อเมนู หรือหมวดหมู่เครื่องดื่ม</label>
           <input id="searchInput" type="search" placeholder="ค้นหาเมนู เช่น ลาเต้, ชาเย็น...">
+          <button type="button" id="menuSearchClearBtn" class="search-clear-btn d-none" aria-label="ล้างคำค้นหา" title="ล้างคำค้นหา">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
         </div>
         <div class="cat-scroll-wrap" id="catScrollWrap">
           <div class="cat-scroll" id="catBar" role="group" aria-label="กรองตามหมวดหมู่เครื่องดื่ม">
@@ -146,7 +149,7 @@ site_header('สั่งเครื่องดื่มออนไลน์'
               }
               $cardIdx++;
             ?>
-              <div class="col-12 col-md-6 menu-col"
+              <div class="col-12 col-md-6 col-xl-4 menu-col"
                 data-cat="<?= h($p['category']) ?>"
                 data-name="<?= h(mb_strtolower($p['name'] . ' ' . $p['description'] . ' ' . $p['category'])) ?>">
                 <div class="menu-card <?= $inStock ? '' : 'out-of-stock' ?>">
@@ -213,7 +216,7 @@ site_header('สั่งเครื่องดื่มออนไลน์'
       </div>
       <div class="d-flex align-items-center gap-2">
         <button type="button" class="btn-clear-cart d-none" id="clearCartBtn"><i class="bi bi-trash3" aria-hidden="true"></i> ล้างรายการ</button>
-        <button type="button" class="btn-close btn-close-white d-lg-none" id="closeOrderTrayBtn" aria-label="ปิดหน้าต่างตะกร้า"></button>
+        <button type="button" class="btn-close btn-close-white" id="closeOrderTrayBtn" aria-label="ปิดหน้าต่างตะกร้า"></button>
       </div>
     </div>
 
@@ -283,8 +286,8 @@ site_header('สั่งเครื่องดื่มออนไลน์'
   </aside>
 </div>
 
-<!-- Mobile Floating Bottom Cart Summary Bar (< 992px) -->
-<div class="cart-float-wrap d-lg-none" id="cartFloatWrap" aria-hidden="true">
+<!-- Floating Cart Summary Bar (Mobile Bottom Bar / Desktop Compact Bottom-Right Pill) -->
+<div class="cart-float-wrap" id="cartFloatWrap" aria-hidden="true">
   <button type="button" class="cart-float-bar" id="cartFloatBtn" aria-controls="orderTrayPanel" aria-label="เปิดตะกร้าคำสั่งซื้อ">
     <span class="d-flex align-items-center gap-3">
       <span class="cart-count-pill" id="cartCountBadge">0</span>

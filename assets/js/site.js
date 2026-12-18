@@ -214,16 +214,11 @@
 
     window.openOrderTray = function() {
       lastTrayOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      if (window.innerWidth < 992) {
-        trayPanel.setAttribute('role', 'dialog');
-        trayPanel.setAttribute('aria-modal', 'true');
-        trayPanel.classList.add('is-open');
-        document.body.classList.add('order-tray-open');
-        setTimeout(() => (closeTrayBtn || $('#custName'))?.focus(), 60);
-      } else {
-        trayPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        $('#custName')?.focus();
-      }
+      trayPanel.setAttribute('role', 'dialog');
+      trayPanel.setAttribute('aria-modal', 'true');
+      trayPanel.classList.add('is-open');
+      document.body.classList.add('order-tray-open');
+      setTimeout(() => (closeTrayBtn || $('#custName'))?.focus(), 60);
     };
 
     window.closeOrderTray = function() {
@@ -244,11 +239,6 @@
     closeTrayBtn?.addEventListener('click', window.closeOrderTray);
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && trayPanel.classList.contains('is-open')) {
-        window.closeOrderTray();
-      }
-    });
-    window.addEventListener('resize', () => {
-      if (window.innerWidth >= 992) {
         window.closeOrderTray();
       }
     });
@@ -409,7 +399,25 @@
       };
     });
 
-    $('#searchInput')?.addEventListener('input', filterMenu);
+    const menuSearchInp = $('#searchInput');
+    const menuSearchClr = $('#menuSearchClearBtn');
+    const syncMenuSearchClear = () => {
+      if (menuSearchClr && menuSearchInp) {
+        menuSearchClr.classList.toggle('d-none', menuSearchInp.value.trim() === '');
+      }
+    };
+    menuSearchInp?.addEventListener('input', () => {
+      syncMenuSearchClear();
+      filterMenu();
+    });
+    menuSearchClr?.addEventListener('click', () => {
+      if (!menuSearchInp) return;
+      menuSearchInp.value = '';
+      syncMenuSearchClear();
+      filterMenu();
+      menuSearchInp.focus();
+    });
+    syncMenuSearchClear();
     $('#resetFilterBtn')?.addEventListener('click', () => {
       if ($('#searchInput')) $('#searchInput').value = '';
       const allBtn = document.querySelector('.cat-pill[data-cat="all"]');

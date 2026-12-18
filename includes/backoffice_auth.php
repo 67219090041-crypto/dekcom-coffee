@@ -90,9 +90,11 @@ function require_portal_user(string $portal, string $perm = ''): array
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script>(function(){try{if(localStorage.getItem('dekcom_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(_){}})();</script>
   <title>ไม่มีสิทธิ์เข้าถึง</title>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <?= css_asset('tokens.css', '../') ?>
   <?= css_asset('common.css', '../') ?>
 </head>
 <body class="d-flex align-items-center justify-content-center p-4">

@@ -104,7 +104,7 @@ admin_header(is_admin() ? 'แดชบอร์ดผู้ดูแลระ�
 <section class="bo-hero-card" aria-label="สรุปภาพรวมและทางลัดประจำวัน">
   <div class="bo-hero-top">
     <div class="d-flex flex-wrap align-items-center gap-2 min-width-0">
-      <span class="badge rounded-pill px-3 py-2" style="background:var(--o-soft);color:var(--o-dark);border:1px solid #f3c6b1">
+      <span class="badge rounded-pill px-3 py-2 bo-queue-pill">
         <i class="bi bi-cup-hot-fill me-1" style="color:var(--o1)" aria-hidden="true"></i>
         <?= $queueCount > 0 ? "รอชง {$queueCount} ออเดอร์" : 'ไม่มีคิวรอชงในขณะนี้' ?>
         <?= $readyCount > 0 ? " · พร้อมรับ {$readyCount} คิว" : '' ?>

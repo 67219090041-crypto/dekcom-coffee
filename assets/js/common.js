@@ -80,6 +80,66 @@
   document.addEventListener('DOMContentLoaded', () => {
     window.bindDigitsOnlyInputs();
 
+    // Global Light / Warm Espresso Dark Theme Switcher (persisted in localStorage)
+    const THEME_KEY = 'dekcom_theme';
+    const syncThemeButtons = () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        const label = isDark ? 'สลับเป็นโหมดสว่าง' : 'สลับเป็นโหมดมืด';
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+        const ic = btn.querySelector('[data-theme-icon]');
+        if (ic) {
+          ic.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars';
+        }
+      });
+    };
+
+    window.toggleDekcomTheme = function() {
+      const root = document.documentElement;
+      const nextDark = root.getAttribute('data-theme') !== 'dark';
+      const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+      const applyTheme = () => {
+        if (nextDark) {
+          root.setAttribute('data-theme', 'dark');
+        } else {
+          root.removeAttribute('data-theme');
+        }
+        try {
+          localStorage.setItem(THEME_KEY, nextDark ? 'dark' : 'light');
+        } catch (_) {}
+        syncThemeButtons();
+        window.dispatchEvent(new CustomEvent('dekcom:themechange', { detail: { theme: nextDark ? 'dark' : 'light' } }));
+      };
+
+      if (typeof document.startViewTransition === 'function' && !reducedMotion) {
+        root.classList.add('disable-transitions');
+        const vt = document.startViewTransition(() => {
+          applyTheme();
+        });
+        vt.finished.finally(() => {
+          root.classList.remove('disable-transitions');
+        });
+      } else {
+        root.classList.add('disable-transitions');
+        applyTheme();
+        void root.offsetHeight;
+        requestAnimationFrame(() => {
+          root.classList.remove('disable-transitions');
+        });
+      }
+    };
+
+    syncThemeButtons();
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest?.('[data-theme-toggle]');
+      if (!btn) return;
+      e.preventDefault();
+      window.toggleDekcomTheme();
+    });
+
     // Dismiss Page Entry Loader cleanly & fast (first visit in session only; repeat loads stay instant)
     const pageLoader = document.getElementById('pageLoader');
     if (pageLoader) {

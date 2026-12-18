@@ -432,68 +432,90 @@
 
     const chartFont = { family: "'IBM Plex Sans Thai', -apple-system, sans-serif", size: 12 };
     const formatBahtTick = (v) => '฿' + Number(v || 0).toLocaleString('th-TH');
-    const makeChartOptions = (sourceArr) => ({
-      responsive: true,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: '#1c1715',
-          titleFont: { ...chartFont, weight: '700' },
-          bodyFont: chartFont,
-          padding: 10,
-          cornerRadius: 10,
-          callbacks: {
-            label: (ctx) => {
-              const rev = Number(ctx.parsed.y || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-              const cups = Number(sourceArr[ctx.dataIndex]?.cups || 0).toLocaleString('th-TH');
-              return [` ยอดขาย: ฿${rev}`, ` จำนวนที่ขายได้: ${cups} แก้ว`];
+    const getChartPalette = () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return {
+        tick: isDark ? '#a89f99' : '#6b5f5a',
+        grid: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(245, 213, 198, 0.45)',
+        tipBg: isDark ? '#2a231f' : '#1c1715',
+        tipBorder: isDark ? '#4a3f39' : 'transparent',
+        lineColor: isDark ? '#f97316' : '#cc3c0a',
+        pointBorder: isDark ? '#1e1916' : '#ffffff',
+      };
+    };
+
+    const makeChartOptions = (sourceArr) => {
+      const pal = getChartPalette();
+      return {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: pal.tipBg,
+            borderColor: pal.tipBorder,
+            borderWidth: 1,
+            titleColor: '#f5f0ec',
+            bodyColor: '#f5f0ec',
+            titleFont: { ...chartFont, weight: '700' },
+            bodyFont: chartFont,
+            padding: 10,
+            cornerRadius: 10,
+            callbacks: {
+              label: (ctx) => {
+                const rev = Number(ctx.parsed.y || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+                const cups = Number(sourceArr[ctx.dataIndex]?.cups || 0).toLocaleString('th-TH');
+                return [` ยอดขาย: ฿${rev}`, ` จำนวนที่ขายได้: ${cups} แก้ว`];
+              },
             },
           },
         },
-      },
-      scales: {
-        x: {
-          grid: { display: false },
-          ticks: { font: chartFont, color: '#6b5f5a' },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { font: chartFont, color: pal.tick },
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: pal.grid },
+            ticks: { font: chartFont, color: pal.tick, callback: formatBahtTick },
+          },
         },
-        y: {
-          beginAtZero: true,
-          grid: { color: 'rgba(245, 213, 198, 0.45)' },
-          ticks: { font: chartFont, color: '#6b5f5a', callback: formatBahtTick },
-        },
-      },
-    });
+      };
+    };
+
+    const chartInstances = [];
+    const initPal = getChartPalette();
 
     if (weeklyCanvas) {
-      new Chart(weeklyCanvas, {
+      chartInstances.push(new Chart(weeklyCanvas, {
         type: 'bar',
         data: {
           labels: wData.map((x) => x.label),
           datasets: [{
             label: 'ยอดขาย',
             data: wData.map((x) => x.value),
-            backgroundColor: '#fc642d',
-            hoverBackgroundColor: '#cc3c0a',
+            backgroundColor: '#f97316',
+            hoverBackgroundColor: '#ea580c',
             borderRadius: 8,
             maxBarThickness: 36,
           }],
         },
         options: makeChartOptions(wData),
-      });
+      }));
     }
 
     if (monthlyCanvas) {
-      new Chart(monthlyCanvas, {
+      chartInstances.push(new Chart(monthlyCanvas, {
         type: 'line',
         data: {
           labels: mData.map((x) => x.label),
           datasets: [{
             label: 'ยอดขายรายเดือน',
             data: mData.map((x) => x.value),
-            borderColor: '#cc3c0a',
-            backgroundColor: 'rgba(252, 100, 45, 0.14)',
-            pointBackgroundColor: '#fc642d',
-            pointBorderColor: '#ffffff',
+            borderColor: initPal.lineColor,
+            backgroundColor: 'rgba(249, 115, 22, 0.16)',
+            pointBackgroundColor: '#f97316',
+            pointBorderColor: initPal.pointBorder,
             pointBorderWidth: 2,
             pointRadius: 4,
             fill: true,
@@ -501,8 +523,26 @@
           }],
         },
         options: makeChartOptions(mData),
-      });
+      }));
     }
+
+    window.addEventListener('dekcom:themechange', () => {
+      const pal = getChartPalette();
+      chartInstances.forEach((ch) => {
+        if (ch.options.scales?.x?.ticks) ch.options.scales.x.ticks.color = pal.tick;
+        if (ch.options.scales?.y?.ticks) ch.options.scales.y.ticks.color = pal.tick;
+        if (ch.options.scales?.y?.grid) ch.options.scales.y.grid.color = pal.grid;
+        if (ch.options.plugins?.tooltip) {
+          ch.options.plugins.tooltip.backgroundColor = pal.tipBg;
+          ch.options.plugins.tooltip.borderColor = pal.tipBorder;
+        }
+        if (ch.config.type === 'line' && ch.data.datasets[0]) {
+          ch.data.datasets[0].borderColor = pal.lineColor;
+          ch.data.datasets[0].pointBorderColor = pal.pointBorder;
+        }
+        ch.update('none');
+      });
+    });
   }
 
   // Orders Slip Preview Modal (includes/modules/orders.php)

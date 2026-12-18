@@ -21,6 +21,7 @@ function site_header(string $pageTitle, string $activeNav = 'home'): void
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script>(function(){try{if(localStorage.getItem('dekcom_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(_){}})();</script>
   <title><?= h($pageTitle) ?> | <?= h($shopName) ?></title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -72,6 +73,9 @@ function site_header(string $pageTitle, string $activeNav = 'home'): void
               <i class="bi bi-bag-check" aria-hidden="true"></i>
               <span id="mobileTopCartBadge" class="mobile-cart-badge d-none" aria-live="polite">0</span>
             </a>
+            <button type="button" class="theme-toggle-btn mobile-theme-btn" data-theme-toggle="1" aria-label="สลับโหมดมืด/สว่าง" title="สลับโหมดมืด/สว่าง">
+              <i class="bi bi-moon-stars" data-theme-icon="1" aria-hidden="true"></i>
+            </button>
             <button type="button" class="mobile-nav-toggler" id="mobileNavBtn" onclick="window.toggleMobileNav && window.toggleMobileNav(event)" aria-label="เปิดเมนูนำทาง" aria-expanded="false" aria-controls="mobileNavPanel">
               <i class="bi bi-list" id="mobileNavIcon" aria-hidden="true"></i>
               <span id="mobileNavReadyDot" class="mobile-ready-dot <?= $readyCount > 0 ? '' : 'd-none' ?>" aria-hidden="true"></span>
@@ -117,6 +121,9 @@ function site_header(string $pageTitle, string $activeNav = 'home'): void
                   <i class="bi bi-chevron-right ms-auto d-lg-none nav-drawer-chevron" aria-hidden="true"></i>
                 </a>
               <?php endif; ?>
+              <button type="button" class="theme-toggle-btn nav-theme-btn d-none d-lg-inline-flex" data-theme-toggle="1" aria-label="สลับโหมดมืด/สว่าง" title="สลับโหมดมืด/สว่าง">
+                <i class="bi bi-moon-stars" data-theme-icon="1" aria-hidden="true"></i>
+              </button>
             </nav>
           </div>
         </div>
