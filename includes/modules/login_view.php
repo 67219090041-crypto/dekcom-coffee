@@ -48,7 +48,7 @@ $isAdminLogin = $portal === 'admin';
   <div class="login-card">
     <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
       <!-- ใส่หรือแก้ไขรูปโลโก้หน้าล็อกอินหลังบ้านในโค้ดตรงนี้ -->
-      <?= render_picture('assets/logo/logo2.jpg', '', 52, 52, ['class' => 'border p-1 rounded-3 bg-white flex-shrink-0', 'style' => 'height:52px;width:52px;object-fit:contain'], '../') ?>
+      <?= render_picture('assets/logo/logodekcom.jpg', '', 56, 56, ['class' => 'border rounded-circle bg-white flex-shrink-0 shadow-sm', 'style' => 'height:56px;width:56px;padding:2px;object-fit:cover;image-rendering:-webkit-optimize-contrast'], '../') ?>
       <div class="min-width-0">
         <h1 class="h4 fw-bold mb-1"><?= $isAdminLogin ? 'เข้าสู่ระบบผู้ดูแลร้าน (Admin)' : 'เข้าสู่ระบบพนักงาน (Staff)' ?></h1>
         <div class="small text-muted">

@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
     </div>
 
-    <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+    <div class="d-flex flex-wrap gap-2 pt-2 border-top" id="boStatusFilterBar" role="navigation" aria-label="กรองออเดอร์ตามสถานะ">
       <?php
       $filters = [
           'all' => 'ทุกสถานะ',
@@ -178,10 +178,25 @@ document.addEventListener('DOMContentLoaded', () => {
           'queue' => 'คิวชงเครื่องดื่ม' . ($queueCnt > 0 ? " ({$queueCnt})" : ''),
           'done' => 'รับสินค้าเสร็จสิ้น',
       ];
-      foreach ($filters as $fk => $fl): ?>
-        <a href="?t=orders&f=<?= $fk ?>" class="btn btn-sm rounded-pill px-3 <?= $filter === $fk ? 'btn-dark' : 'bg-white border' ?>"><?= h($fl) ?></a>
+      foreach ($filters as $fk => $fl):
+        $isAct = ($filter === $fk);
+        $href = '?t=orders&f=' . $fk . ($codeSearch !== '' ? '&code=' . urlencode($codeSearch) : '');
+      ?>
+        <a href="<?= $href ?>" class="bo-status-chip <?= $isAct ? 'active' : '' ?>" <?= $isAct ? 'aria-current="page"' : '' ?>><?= h($fl) ?></a>
       <?php endforeach; ?>
     </div>
+    <script>
+    document.getElementById('boStatusFilterBar')?.addEventListener('click', (ev) => {
+      const chip = ev.target.closest('.bo-status-chip');
+      if (!chip) return;
+      document.querySelectorAll('#boStatusFilterBar .bo-status-chip').forEach((c) => {
+        c.classList.remove('active');
+        c.removeAttribute('aria-current');
+      });
+      chip.classList.add('active');
+      chip.setAttribute('aria-current', 'page');
+    });
+    </script>
   </div>
 
   <div id="boPeriodEmptyState" class="panel-card text-center text-muted py-5 <?= $orderRows ? 'd-none' : '' ?>" role="status" aria-live="polite">

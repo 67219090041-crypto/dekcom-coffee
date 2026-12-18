@@ -48,6 +48,11 @@ function ensure_schema(PDO $pdo): void
     if ($checked) return;
     $checked = true;
 
+    $sentinel = PROJECT_ROOT . '/storage/.schema_ready_v2';
+    if (is_file($sentinel)) {
+        return;
+    }
+
     try {
         $pdo->exec("CREATE TABLE IF NOT EXISTS users (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -196,6 +201,11 @@ function ensure_schema(PDO $pdo): void
         if ($legacyCount > 0) {
             enrich_default_products($pdo);
         }
+
+        if (!is_dir(dirname($sentinel))) {
+            @mkdir(dirname($sentinel), 0775, true);
+        }
+        @file_put_contents($sentinel, date('c'));
     } catch (Throwable $e) {
         // Safe fallback
     }
@@ -418,7 +428,7 @@ function css_asset(string $file, string $prefix = ''): string
  */
 function js_asset(string $file, string $prefix = ''): string
 {
-    return '<script src="' . h(asset_url('assets/js/' . ltrim($file, '/'), $prefix)) . '"></script>';
+    return '<script src="' . h(asset_url('assets/js/' . ltrim($file, '/'), $prefix)) . '" defer></script>';
 }
 
 /**

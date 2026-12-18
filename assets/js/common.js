@@ -165,18 +165,7 @@
         pageLoader.hidden = true;
         pageLoader.classList.add('is-hidden');
       } else {
-        let readyFired = false;
-        const scheduleHide = (delay) => {
-          if (readyFired) return;
-          readyFired = true;
-          setTimeout(hideLoader, delay);
-        };
-        if (document.readyState === 'complete') {
-          scheduleHide(120);
-        } else {
-          window.addEventListener('load', () => scheduleHide(120), { once: true });
-          setTimeout(() => scheduleHide(0), 650);
-        }
+        requestAnimationFrame(() => hideLoader());
       }
     }
 

@@ -68,17 +68,17 @@ site_header('สั่งเครื่องดื่มออนไลน์'
         <div class="store-hero-art" aria-hidden="true">
           <svg width="132" height="132" viewBox="0 0 132 132" fill="none" xmlns="http://www.w3.org/2000/svg">
             <!-- Soft circular emblem plate -->
-            <circle cx="66" cy="68" r="52" fill="#2e2420" stroke="#fc642d" stroke-opacity="0.45" stroke-width="1.5"/>
+            <circle class="hero-cup-plate" cx="66" cy="68" r="52" fill="#2e2420" stroke="#fc642d" stroke-opacity="0.45" stroke-width="1.5"/>
             <!-- Rising aroma lines -->
             <path class="hero-steam-1" d="M52 24 C49 18, 55 13, 52 7" stroke="#ffb89e" stroke-width="2" stroke-linecap="round"/>
             <path class="hero-steam-2" d="M82 26 C85 20, 79 15, 82 9" stroke="#fc642d" stroke-width="2" stroke-linecap="round"/>
             <!-- Straw -->
             <path d="M74 16 L67 44" stroke="#fc642d" stroke-width="4.5" stroke-linecap="round"/>
             <!-- Domed café lid -->
-            <path d="M40 48 C40 33, 92 33, 92 48 Z" fill="#fff5f0" fill-opacity="0.14" stroke="#ffe6dc" stroke-width="2"/>
+            <path class="hero-cup-lid" d="M40 48 C40 33, 92 33, 92 48 Z" fill="#fff5f0" fill-opacity="0.14" stroke="#ffe6dc" stroke-width="2"/>
             <rect x="36" y="46" width="60" height="7" rx="3.5" fill="#fff5f0" stroke="#cc3c0a" stroke-width="1.5"/>
             <!-- Tapered cup body -->
-            <path d="M41 53 L48 106 C48.5 110, 51.5 112, 55 112 L77 112 C80.5 112, 83.5 110, 84 106 L91 53 Z" fill="#fff5f0"/>
+            <path class="hero-cup-body" d="M41 53 L48 106 C48.5 110, 51.5 112, 55 112 L77 112 C80.5 112, 83.5 110, 84 106 L91 53 Z" fill="#fff5f0"/>
             <!-- Layered espresso & coral crema waves inside cup -->
             <path d="M43.2 70 C52 65, 62 75, 72 69 C80 65, 85 68, 88.8 70 L84 106 C83.5 110, 80.5 112, 77 112 L55 112 C51.5 112, 48.5 110, 48 106 Z" fill="#cc3c0a"/>
             <path d="M44.8 84 C54 79, 64 88, 76 82 C82 79, 85.5 81, 87.2 83 L84 106 C83.5 110, 80.5 112, 77 112 L55 112 C51.5 112, 48.5 110, 48 106 Z" fill="#992804"/>
@@ -216,7 +216,9 @@ site_header('สั่งเครื่องดื่มออนไลน์'
       </div>
       <div class="d-flex align-items-center gap-2">
         <button type="button" class="btn-clear-cart d-none" id="clearCartBtn"><i class="bi bi-trash3" aria-hidden="true"></i> ล้างรายการ</button>
-        <button type="button" class="btn-close btn-close-white" id="closeOrderTrayBtn" aria-label="ปิดหน้าต่างตะกร้า"></button>
+        <button type="button" class="order-tray-close-btn" id="closeOrderTrayBtn" aria-label="ปิดหน้าต่างตะกร้า">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
       </div>
     </div>
 
